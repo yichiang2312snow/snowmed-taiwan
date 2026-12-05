@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ToolBackdrop from '../components/ToolBackdrop.astro';
 import { SITE, SITE_A, TOOLS } from '../consts';
 import { AUTO_RELATED_CATEGORIES, RELATED_ARTICLES } from '../data/relatedArticles';
 
@@ -59,9 +60,10 @@ const toolLd = tool
     {toolLd && <script type="application/ld+json" set:html={JSON.stringify(toolLd)} />}
   </Fragment>
 
-  <!-- 工具標頭 -->
-  <section class="border-b border-line bg-band text-white on-dark">
-    <div class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+  <!-- 工具標頭。雪景背景是本站自己畫的 SVG，不是第三方素材，所以不用登記出處 -->
+  <section class="relative isolate overflow-hidden border-b border-line bg-band text-white on-dark">
+    <ToolBackdrop seed={path} />
+    <div class="relative mx-auto max-w-3xl px-5 py-10 sm:py-14">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="/tools" class="text-sm font-bold text-accent hover:underline">← 所有工具</a>
         {

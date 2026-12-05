@@ -1,0 +1,182 @@
+---
+/**
+ * 工具頁標頭的雪景背景
+ *
+ * 為什麼是手繪 SVG 而不是照片：
+ *   這個站上的照片每一張都要在 consts.ts 的 IMAGE_CREDITS 登記作者、授權與出處，
+ *   頁尾會列出來。標頭背景是裝飾性的，為了裝飾再多背 12 筆姓名標示不划算。
+ *   這些圖形是本站自己畫的向量圖，不是第三方素材，所以不列在 IMAGE_CREDITS，
+ *   也不需要標示出處。整張圖大約 2 KB，比任何一張照片都小，放大也不會糊。
+ *
+ * 設計上的兩個限制：
+ *   1. 標頭永遠是深色（bg-band #08243c，淺色模式也不翻），上面是白字，
+ *      所以圖形只用比底色亮一點的藍，再壓上由下往上的漸層遮罩，文字對比不受影響。
+ *   2. 不做動畫。標頭是每個工具頁一進來就看到的東西，不該有東西在那邊動。
+ *
+ * 想換成真的照片或 AI 生成圖的話：把 <svg> 換成 <Image>，外層的遮罩與定位都能沿用。
+ */
+interface Props {
+  /** 工具的網址，用來決定畫哪一款景色 */
+  seed: string;
+}
+const { seed } = Astro.props;
+
+/**
+ * 哪個工具配哪一款景色。
+ *
+ * 本來是把網址做雜湊再取 4 的餘數，結果分佈很糟（12 個工具裡有 7 個抽到同一款，
+ * 另一款一次都沒出現）—— 網址前綴都是 /tools/，低兩位元根本散不開。
+ * 直接指定比較老實，也才能讓景色跟工具有點關係：
+ * 日本雪場與雪場回饋配纜車、體能類配雪坡杉林、分流與腦震盪配高山雲海。
+ *
+ *   0 = 遠近三層稜線   1 = 針葉林雪坡   2 = 纜車索道   3 = 雙峰與雲海
+ */
+const SCENES: Record<string, number> = {
+  '/tools/japan-resorts': 2,
+  '/tools/snow-report': 2,
+  '/tools/helmet-check': 2,
+  '/tools/training-plan': 1,
+  '/tools/fitness-check': 1,
+  '/tools/fatigue-check': 1,
+  '/tools/return-to-snow': 0,
+  '/tools/xray-check': 0,
+  '/tools/taiwan-indoor-ski': 0,
+  '/tools/injury-triage': 3,
+  '/tools/concussion': 3,
+  '/tools/pre-trip-checklist': 3,
+};
+
+// 字串雜湊只留著當退路：將來新增工具但忘了登記的話，至少還是會有背景
+let h = 0;
+for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+const variant = SCENES[seed] ?? h % 4;
+
+/** 飄雪：位置固定（用 seed 推出來），不會每次建置都換位置 */
+const flakes = Array.from({ length: 26 }, (_, i) => {
+  const a = (h + i * 2654435761) >>> 0;
+  return {
+    cx: (a % 1600),
+    cy: ((a >> 7) % 380),
+    r: 1 + ((a >> 15) % 3) * 0.7,
+    o: 0.18 + ((a >> 19) % 5) * 0.06,
+  };
+});
+---
+
+<div class="pointer-events-none absolute inset-0 overflow-hidden select-none print:hidden" aria-hidden="true">
+  <svg
+    class="h-full w-full"
+    viewBox="0 0 1600 420"
+    preserveAspectRatio="xMidYMid slice"
+    xmlns="http://www.w3.org/2000/svg"
+    role="presentation"
+    focusable="false"
+  >
+    <defs>
+      <!-- 天空的微光，讓大片深藍不會死板 -->
+      <radialGradient id={`sky-${variant}`} cx="72%" cy="12%" r="78%">
+        <stop offset="0%" stop-color="#2a86b8" stop-opacity="0.30"></stop>
+        <stop offset="60%" stop-color="#0f3f63" stop-opacity="0.22"></stop>
+        <stop offset="100%" stop-color="#08243c" stop-opacity="0"></stop>
+      </radialGradient>
+      <!-- 雪面：上緣亮、往下沉回底色 -->
+      <linearGradient id={`snow-${variant}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#b9e4fb" stop-opacity="0.22"></stop>
+        <stop offset="100%" stop-color="#b9e4fb" stop-opacity="0.05"></stop>
+      </linearGradient>
+    </defs>
+
+    <rect width="1600" height="420" fill={`url(#sky-${variant})`}></rect>
+
+    {/* ── 款式 0：遠近三層稜線 ── */}
+    {variant === 0 && (
+      <g>
+        <path d="M0 268 L190 196 L300 236 L470 142 L610 214 L760 168 L900 246 L1060 180 L1230 240 L1380 186 L1600 252 L1600 420 L0 420 Z" fill="#154a74" />
+        <path d="M0 316 L230 252 L395 300 L560 228 L735 292 L900 244 L1075 304 L1250 254 L1430 308 L1600 266 L1600 420 L0 420 Z" fill="#1b5c8c" />
+        <path d="M0 362 L260 316 L520 356 L780 308 L1040 352 L1300 312 L1600 354 L1600 420 L0 420 Z" fill={`url(#snow-${variant})`} />
+      </g>
+    )}
+
+    {/* ── 款式 1：針葉林雪坡 ── */}
+    {variant === 1 && (
+      <g>
+        <path d="M0 246 L240 170 L430 232 L640 158 L860 230 L1080 176 L1320 238 L1600 182 L1600 420 L0 420 Z" fill="#154a74" />
+        <path d="M0 330 L1600 236 L1600 420 L0 420 Z" fill={`url(#snow-${variant})`} />
+        {/* 一排杉樹，越往右越小，做出景深 */}
+        {[
+          [120, 332, 30], [205, 322, 24], [300, 330, 27], [395, 316, 21],
+          [505, 324, 25], [610, 310, 19], [720, 316, 22], [845, 304, 17],
+          [965, 310, 20], [1095, 298, 15], [1225, 302, 18], [1360, 290, 14],
+          [1490, 294, 16],
+        ].map(([x, y, s]) => (
+          <path
+            d={`M${x} ${y} L${x - s * 0.55} ${y + s * 0.95} L${x - s * 0.22} ${y + s * 0.95} L${x - s * 0.72} ${y + s * 1.9} L${x + s * 0.72} ${y + s * 1.9} L${x + s * 0.22} ${y + s * 0.95} L${x + s * 0.55} ${y + s * 0.95} Z`}
+            fill="#0c3a5e"
+            opacity="0.85"
+          />
+        ))}
+      </g>
+    )}
+
+    {/* ── 款式 2：纜車索道 ── */}
+    {variant === 2 && (
+      <g>
+        <path d="M0 282 L210 206 L380 254 L580 172 L790 248 L1000 190 L1210 258 L1420 198 L1600 262 L1600 420 L0 420 Z" fill="#154a74" />
+        <path d="M0 344 L300 300 L640 338 L980 292 L1320 336 L1600 300 L1600 420 L0 420 Z" fill={`url(#snow-${variant})`} />
+        {/* 索道纜繩：從左下往右上，兩條線中間掛車廂 */}
+        <path d="M-20 316 L1620 150" stroke="#8fc9e8" stroke-opacity="0.38" stroke-width="2" fill="none" />
+        <path d="M-20 330 L1620 164" stroke="#8fc9e8" stroke-opacity="0.18" stroke-width="1.5" fill="none" />
+        {[160, 540, 920, 1300].map((x, i) => {
+          const y = 316 - ((x + 20) / 1640) * 166;
+          const base = 352 - i * 14;
+          return (
+            <g>
+              <path d={`M${x} ${y} L${x} ${base}`} stroke="#0c3a5e" stroke-width="5" opacity="0.9" />
+              <path d={`M${x - 26} ${y + 2} L${x + 26} ${y - 3}`} stroke="#0c3a5e" stroke-width="4" opacity="0.9" />
+            </g>
+          );
+        })}
+        {[360, 740, 1120].map((x) => {
+          const y = 316 - ((x + 20) / 1640) * 166;
+          return (
+            <g>
+              <path d={`M${x} ${y} L${x} ${y + 16}`} stroke="#8fc9e8" stroke-opacity="0.5" stroke-width="2" />
+              <rect x={x - 11} y={y + 16} width="22" height="16" rx="4" fill="#8fc9e8" opacity="0.4" />
+            </g>
+          );
+        })}
+      </g>
+    )}
+
+    {/* ── 款式 3：雙峰與雲海 ── */}
+    {variant === 3 && (
+      <g>
+        <path d="M0 300 L300 128 L470 246 L620 170 L760 262 L950 150 L1150 268 L1340 182 L1600 288 L1600 420 L0 420 Z" fill="#154a74" />
+        {/* 兩座主峰的雪頂 */}
+        <path d="M300 128 L367 174 L336 182 L300 160 L264 184 L233 174 Z" fill="#cfe9f8" opacity="0.5" />
+        <path d="M950 150 L1012 194 L982 200 L950 180 L916 202 L886 192 Z" fill="#cfe9f8" opacity="0.45" />
+        {/* 雲海：幾條扁橢圓疊在山腰 */}
+        {[
+          [210, 272, 190, 13], [560, 288, 150, 11], [900, 276, 210, 14],
+          [1290, 292, 170, 12], [1540, 278, 130, 10],
+        ].map(([cx, cy, rx, ry]) => (
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#bfe0f5" opacity="0.13" />
+        ))}
+        <path d="M0 352 L400 322 L800 350 L1200 318 L1600 348 L1600 420 L0 420 Z" fill={`url(#snow-${variant})`} />
+      </g>
+    )}
+
+    {/* 飄雪，每一款都有 */}
+    {flakes.map((f) => (
+      <circle cx={f.cx} cy={f.cy} r={f.r} fill="#ffffff" opacity={f.o} />
+    ))}
+  </svg>
+
+  <!--
+    文字的保護層。只壓一層、而且很輕：
+    圖形本身的顏色都在底色之上一點點，白字的對比本來就夠，
+    壓太重的話雪景會看不出來（第一版就是這樣）。
+    下緣壓深一點，是為了讓標頭和下面的工具區塊之間有個收尾。
+  -->
+  <div class="absolute inset-0 bg-gradient-to-t from-band/85 via-band/50 to-band/60"></div>
+</div>
