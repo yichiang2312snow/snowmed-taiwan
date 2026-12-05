@@ -1,0 +1,287 @@
+---
+/**
+ * 雪況查詢：把各雪場「官方自己公布」的雪況、纜車運行狀況與即時影像集中成一個入口。
+ *
+ * 刻意不做的事：不抓別人的積雪數字存成自己的一份。
+ * 這是靜態網站，存下來的數字永遠是舊的，而雪況看舊的比沒看更危險；
+ * 那些數字也是各雪場自己量、自己公布的。所以這一頁只負責「把你送到官方那一頁」。
+ *
+ * 跟一般雪況網站不一樣的地方，也是這個站該有的角度：
+ * 查得到巡邏隊電話的雪場，會直接把號碼顯示在旁邊 ——
+ * 看雪況的時候就知道「萬一出事要打給誰」。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SNOW_SOURCES, SNOW_CHECKED } from '../data/snowConditions';
+import { PATROL_RESORTS } from '../data/resortPatrol';
+
+const REGIONS = Array.from(new Set(SNOW_SOURCES.map((r) => r.region)));
+
+const withSnow = SNOW_SOURCES.filter((r) => r.snow).length;
+const withLift = SNOW_SOURCES.filter((r) => r.lift).length;
+const withCam = SNOW_SOURCES.filter((r) => r.cam).length;
+
+/**
+ * 把巡邏隊資料接上來。兩邊的 id 不一樣（巡邏隊用 happo、索引用 nagano-happo-one），
+ * 所以用日文名稱比對 —— 而且只接受「完全相同」。
+ *
+ * ⚠️ 原本寫成模糊比對（互相包含 + aliases），結果配出一堆錯的：
+ *    五ヶ瀬ハイランド（宮崎県）被配到サッポロテイネ（北海道）的電話、
+ *    札幌国際 → テイネ、蔵王猿倉 → 蔵王温泉、白馬乗鞍 → 八方尾根、
+ *    赤倉温泉 → 赤倉観光（這兩家是不同經營者）。
+ *    aliases 裡有「蔵王」「白馬」「赤倉」這種短字串，一比就全中。
+ *    resortPatrol.ts 的規則寫得很清楚：使用者可能在山上、受傷、慌張的時候打這些電話，
+ *    寫錯比留白更糟。所以寧可少接幾座，也不要接錯。
+ *
+ * 下面那張表是人工確認過「確實是同一座雪場、只是名字寫法不同」才加的。
+ * 志賀高原底下的子雪場（焼額山、一の瀬…）沒有加 —— 雖然同屬志賀高原，
+ * 但沒查證過那支電話是否涵蓋各子場，所以留白。
+ */
+const PATROL_ALIAS: Record<string, string> = {
+  キロロスノーワールド: 'キロロリゾート',
+  GALA湯沢スキー場: 'GALA湯沢',
+  '栂池高原スキー場': '栂池高原スキー場（白馬つがいけマウンテンリゾート）',
+};
+const patrolByName = new Map(PATROL_RESORTS.map((p) => [p.nameJa, p]));
+const findPatrol = (name: string) =>
+  patrolByName.get(name) ?? patrolByName.get(PATROL_ALIAS[name] ?? '');
+
+const rows = SNOW_SOURCES.map((r) => {
+  const p = findPatrol(r.name);
+  return {
+    ...r,
+    patrolPhone: p?.patrol?.phone ?? null,
+    patrolLabel: p?.patrol?.label ?? null,
+    patrolKind: p?.patrol?.kind ?? null,
+  };
+});
+const withPatrol = rows.filter((r) => r.patrolPhone).length;
+---
+
+<BaseLayout
+  title="雪況查詢"
+  seoTitle="日本雪場雪況查詢：官方積雪、纜車運行狀況與即時影像一次找齊"
+  eyebrow={`${SNOW_SOURCES.length} 座日本雪場的官方雪況來源`}
+  description={`把 ${SNOW_SOURCES.length} 座日本雪場官方公布的積雪與雪質、纜車運行狀況、即時影像連結整理在一起，查得到巡邏隊電話的一併附上。連結於 ${SNOW_CHECKED} 實際打開驗證過。`}
+>
+  <section class="bg-surface">
+    <div class="mx-auto max-w-4xl px-5 py-10 sm:py-14">
+      <p class="text-base leading-relaxed break-words text-body">
+        出發前想知道「現在雪怎麼樣、纜車有沒有開」，最可靠的答案永遠在
+        <strong class="text-head">雪場官方自己的頁面</strong>上。這一頁不轉述、不存一份自己的數字
+        —— 只把 {SNOW_SOURCES.length} 座雪場官方公布的頁面找出來、驗證過，讓你一鍵點過去看最新的。
+      </p>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-4">
+        {
+          [
+            { n: withSnow, label: '座有官方雪況頁', hint: '積雪深度、雪質' },
+            { n: withLift, label: '座有運行狀況頁', hint: '纜車與雪道開放' },
+            { n: withCam, label: '座有即時影像', hint: '自己看雪況' },
+            { n: withPatrol, label: '座附巡邏隊電話', hint: '本站查證過' },
+          ].map((s) => (
+            <div class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3">
+              <p class="text-2xl font-black text-accent">{s.n}</p>
+              <p class="text-xs font-bold break-words text-head">{s.label}</p>
+              <p class="mt-0.5 text-[11px] break-words text-muted">{s.hint}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-5 rounded-2xl border-l-4 border-accent bg-tint1 p-5">
+        <p class="text-sm leading-relaxed break-words text-head">
+          <strong>為什麼不直接把積雪數字抄過來？</strong>
+          這個網站是靜態的，抄過來的數字從建置那一刻就開始過期。雪況看到舊的，
+          比沒看到更危險 —— 你會以為自己知道了。所以這裡只做「帶你到官方那一頁」這件事。
+        </p>
+      </div>
+
+      <!-- 搜尋與篩選 -->
+      <div class="mt-7 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <label class="sr-only" for="sc-q">搜尋雪場</label>
+        <input
+          id="sc-q"
+          type="search"
+          placeholder="輸入雪場名稱（日文最準，例如「白馬」「ニセコ」「蔵王」）或都道府県"
+          class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
+        />
+        <select
+          id="sc-region"
+          class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
+          aria-label="依地區篩選"
+        >
+          <option value="">全部地區</option>
+          {
+            REGIONS.map((g) => (
+              <option value={g}>
+                {g}（{SNOW_SOURCES.filter((r) => r.region === g).length}）
+              </option>
+            ))
+          }
+        </select>
+        <select
+          id="sc-has"
+          class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
+          aria-label="依資訊種類篩選"
+        >
+          <option value="">不限種類</option>
+          <option value="snow">只看有雪況頁的</option>
+          <option value="lift">只看有運行狀況的</option>
+          <option value="cam">只看有即時影像的</option>
+          <option value="patrol">只看有巡邏隊電話的</option>
+        </select>
+      </div>
+
+      <p id="sc-count" class="mt-3 text-xs text-muted">顯示 {rows.length} 座</p>
+
+      <ul id="sc-list" class="mt-3 space-y-2">
+        {
+          rows.map((r) => (
+            <li
+              id={r.id}
+              class="sc-row min-w-0 scroll-mt-24 rounded-xl border border-line bg-panel px-4 py-3 target:border-accent target:bg-tint1"
+              data-text={`${r.name} ${r.prefecture} ${r.region}`.toLowerCase()}
+              data-region={r.region}
+              data-snow={r.snow ? '1' : ''}
+              data-lift={r.lift ? '1' : ''}
+              data-cam={r.cam ? '1' : ''}
+              data-patrol={r.patrolPhone ? '1' : ''}
+            >
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="min-w-0 flex-1 font-bold break-words text-head">{r.name}</span>
+                <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                {r.snow && (
+                  <a
+                    href={r.snow}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold text-head hover:border-accent hover:bg-tint1"
+                  >
+                    ❄ 雪況 ↗
+                  </a>
+                )}
+                {r.lift && (
+                  <a
+                    href={r.lift}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold text-head hover:border-accent hover:bg-tint1"
+                  >
+                    🚡 運行狀況 ↗
+                  </a>
+                )}
+                {r.cam && (
+                  <a
+                    href={r.cam}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold text-head hover:border-accent hover:bg-tint1"
+                  >
+                    📷 即時影像 ↗
+                  </a>
+                )}
+                {r.official && (
+                  <a
+                    href={r.official}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-muted hover:text-accent hover:underline"
+                  >
+                    官網 ↗
+                  </a>
+                )}
+                {r.patrolPhone && (
+                  <a
+                    href={`tel:${r.patrolPhone.replace(/[^0-9+]/g, '')}`}
+                    class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 light:text-emerald-800"
+                    title={`${r.patrolLabel ?? '巡邏隊'}：${r.patrolPhone}`}
+                  >
+                    ☎ {r.patrolKind === 'patrol' ? '巡邏隊' : '雪場總機'} {r.patrolPhone}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p id="sc-empty" class="mt-3 rounded-xl bg-tint1 px-4 py-3 text-sm text-muted" hidden>
+        找不到。試試日文名稱或只打都道府県（例如「長野」）。
+      </p>
+
+      <div class="mt-8 rounded-2xl border border-line bg-panel p-5 sm:p-6">
+        <p class="text-sm font-bold text-head">這些連結是怎麼來的？</p>
+        <p class="mt-2 text-sm leading-relaxed break-words text-muted">
+          不是人工一座一座找。程式會打開每一座雪場的官網首頁、抓出所有連結，依關鍵字
+          （積雪／ゲレンデ情報、運行状況／リフト、ライブカメラ）排序，再把最像的那幾個
+          <strong class="text-head">實際打開、確認頁面上真的有那種資訊</strong>才收下。
+          這一關擋掉了不少看起來對、其實不對的連結 —— 例如某座雪場的「雪況」其實是夏季滑草課程頁。
+          兩關都過才會出現在上面，沒過的就不列：<strong class="text-head">寧可留白，不要給錯的連結</strong>。
+        </p>
+        <p class="mt-3 text-sm leading-relaxed break-words text-muted">
+          所以名單上沒有的雪場，不代表它沒有公布雪況 —— 也可能是官網用 JavaScript 動態產生、
+          或是擋機器人（志賀高原、竜王就是連首頁都抓不到），程式找不到而已。
+          這種情況請直接點官網進去看。
+        </p>
+        <p class="mt-3 text-xs text-muted">
+          連結於 {SNOW_CHECKED} 實際打開驗證過。雪場改版連結就會失效，發現壞掉的請到
+          <a href="/wishlist" class="font-bold text-accent hover:underline">許願區</a>告訴楊醫師。
+        </p>
+      </div>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2">
+        <a
+          href="/tools/snow-report"
+          class="min-w-0 rounded-2xl border border-line bg-panel p-5 hover:border-accent"
+        >
+          <p class="font-bold text-head">雪友即時回報 →</p>
+          <p class="mt-1 text-sm leading-relaxed break-words text-muted">
+            官方不會寫的事 —— 哪裡結冰、哪個跳台有人受傷。由雪友自己填、自己看。
+          </p>
+        </a>
+        <a
+          href="/emergency#patrol"
+          class="min-w-0 rounded-2xl border border-line bg-panel p-5 hover:border-accent"
+        >
+          <p class="font-bold text-head">巡邏隊電話查詢 →</p>
+          <p class="mt-1 text-sm leading-relaxed break-words text-muted">
+            29 座雪場的巡邏隊與救助專線，每一支都回官網查證過並標了日期。
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById('sc-q') as HTMLInputElement | null;
+  const region = document.getElementById('sc-region') as HTMLSelectElement | null;
+  const has = document.getElementById('sc-has') as HTMLSelectElement | null;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.sc-row'));
+  const count = document.getElementById('sc-count');
+  const empty = document.getElementById('sc-empty');
+
+  const apply = () => {
+    const t = (q?.value ?? '').trim().toLowerCase();
+    const g = region?.value ?? '';
+    const k = has?.value ?? '';
+    let n = 0;
+    for (const row of rows) {
+      const ok =
+        (!g || row.dataset.region === g) &&
+        (!k || row.dataset[k] === '1') &&
+        (!t || (row.dataset.text ?? '').includes(t));
+      row.hidden = !ok;
+      if (ok) n++;
+    }
+    if (count) count.textContent = `顯示 ${n} 座`;
+    if (empty) empty.hidden = n > 0;
+  };
+
+  q?.addEventListener('input', apply);
+  region?.addEventListener('change', apply);
+  has?.addEventListener('change', apply);
+</script>
