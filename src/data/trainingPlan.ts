@@ -208,19 +208,19 @@ export const TRAINING_ARTICLE_LOG: TrainingArticleLog[] = [
     slug: 'ski-training-8-weeks',
     title: '滑雪體能訓練：出發前 8 週課表，在家五個動作就夠',
     use: 'common',
-    updatedAt: '2026-11-16T07:43:55.354391+00:00',
+    updatedAt: '2026-12-06T15:38:31.132416+00:00',
   },
   {
     slug: 'ski-preseason-training-lateral',
     title: '雙板滑雪體能訓練：出發前 6 週課表，在家五個動作顧好膝蓋',
     use: 'ski',
-    updatedAt: '2026-11-26T19:21:40.070968+00:00',
+    updatedAt: '2026-12-06T15:38:31.132416+00:00',
   },
   {
     slug: 'snowboard-preseason-training-anti-rotation',
     title: '單板滑雪體能訓練：出發前 6 週課表，在家六個動作練出穩定換刃',
     use: 'snowboard',
-    updatedAt: '2026-12-05T15:44:39.034303+00:00',
+    updatedAt: '2026-12-06T15:38:31.132416+00:00',
   },
   {
     slug: 'ski-intro-20260930',
