@@ -113,6 +113,16 @@ const ZH_KANA = {
   'ishikawa-hakusan-seymour': '白山西摩山滑雪場',
   'shiga-grandsnow-okuibuki': 'GRANSNOW奧伊吹',
 };
+/**
+ * 楊醫師提供的通行譯名：台灣雪友實際怎麼叫。
+ * 這些是 Wikidata 查不到、而我也不該自己音譯的（ニセコ 就有二世谷／二世古／新雪谷三種寫法，
+ * 沒有依據選哪一個）。只換掉有依據的那一段，品牌自己的拉丁拼法（Grand HIRAFU、HANAZONO）照留。
+ * 2026-12-07 楊醫師指定 ニセコ = 二世谷。
+ */
+const ZH_USER = {
+  'hokkaido-niseko-grand-hirafu': '二世谷東急Grand HIRAFU',
+  'hokkaido-niseko-hanazono': '二世谷HANAZONO度假村',
+};
 /** 日文新字體 → 台灣用字 */
 const CHAR = {
   沢:'澤', 滝:'瀧', 温:'溫', 黒:'黑', 国:'國', 広:'廣', 塩:'鹽', 竜:'龍', 乗:'乘',
@@ -138,16 +148,20 @@ function kanjiToZh(ja) {
 
 /* ── 5. 組起來 ── */
 const rows = [];
-let nEn = 0, nZhLabel = 0, nZhRule = 0;
+let nEn = 0, nZhUser = 0, nZhLabel = 0, nZhRule = 0;
 for (const t of targets) {
   let en = null;
   if (!EN_DROP.has(t.id)) {
     const raw = wd.get(t.id)?.en ?? null;
     if (raw) { en = EN_FIX[raw] ?? raw; nEn++; }
   }
-  let zh = ZH_KANA[t.id] ?? null;
-  if (zh) nZhLabel++;
-  else { zh = kanjiToZh(t.name); if (zh) nZhRule++; }
+  let zh = ZH_USER[t.id] ?? null;
+  if (zh) nZhUser++;
+  else {
+    zh = ZH_KANA[t.id] ?? null;
+    if (zh) nZhLabel++;
+    else { zh = kanjiToZh(t.name); if (zh) nZhRule++; }
+  }
   if (en || zh) rows.push({ id: t.id, name: t.name, en, zh });
 }
 
@@ -168,15 +182,17 @@ const header = `// 日本雪場的英文與中文名稱
 // 多半就是雪場自己用的英文名（Nozawa Onsen Snow Resort、Hakuba Happoone Winter Resort）。
 // 人工逐筆看過，剔除 4 筆接錯對象的、修正 5 筆明顯錯字，細節見 scripts/fetch-resort-names.mjs。
 //
-// ── 中文（${nZhLabel + nZhRule} 筆）──
-// 兩種來源，都不是自己翻的：
+// ── 中文（${nZhUser + nZhLabel + nZhRule} 筆）──
+// 三種來源，都不是自己翻的：
+//   楊醫師指定 ${nZhUser} 筆：台灣雪友的通行叫法（ニセコ → 二世谷），Wikidata 查不到的那幾座。
 //   片假名名稱 ${nZhLabel} 筆：Wikidata 的中文標籤，一筆一筆人工挑過（簡體轉繁體）。
 //   純漢字名稱 ${nZhRule} 筆：依固定對照表轉寫成台灣用字（沢→澤、温→溫、スキー場→滑雪場），
 //                     只換字、不改詞序、不加字。
-// 片假名又查不到通行中文譯名的（ダイナランド、めいほう 之類）一律留 null，只顯示日文。
+// 片假名又查不到通行中文譯名的（ダイナランド、めいほう 之類）一律留 null，只顯示日文 ——
+// 自己音譯一個出來比退回日文更糟。
 //
 // 這個檔案由 scripts/fetch-resort-names.mjs 產生，不要手改。
-// Wikidata 是開放編輯的，重跑後要重看一次輸出，腳本裡那三張人工表也要重新確認。
+// Wikidata 是開放編輯的，重跑後要重看一次輸出，腳本裡那四張人工表也要重新確認。
 
 export interface ResortName {
   /** 跟 japanResortDirectory.ts 的 id 一致 */
@@ -202,7 +218,7 @@ export function resortName(id: string): ResortName | undefined {
 }
 `;
 
-console.log(`\n英文 ${nEn}｜中文 ${nZhLabel + nZhRule}（標籤 ${nZhLabel} + 轉寫 ${nZhRule}）｜兩者皆無 ${targets.length - rows.length}`);
+console.log(`\n英文 ${nEn}｜中文 ${nZhUser + nZhLabel + nZhRule}（指定 ${nZhUser} + 標籤 ${nZhLabel} + 轉寫 ${nZhRule}）｜兩者皆無 ${targets.length - rows.length}`);
 if (WRITE) {
   const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   fs.writeFileSync(OUT, old.includes('\r\n') || !old ? header.replace(/\n/g, '\r\n') : header);

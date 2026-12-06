@@ -257,8 +257,9 @@ const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
           英文（{withEn} 座）取自 Wikidata 的英文標籤，多半就是雪場自己在用的英文名
           （Nozawa Onsen Snow Resort、Hakuba Happoone Winter Resort）；人工逐筆看過，
           把標錯對象的剔除了 —— 有幾筆標的是雪場所在的母公園，不是雪場本身。
-          中文（{withZh} 座）分兩種來源：片假名名稱用 Wikidata 的中文標籤、一筆一筆挑過；
-          純漢字名稱依固定對照表轉寫成台灣用字（沢→澤、温→溫、スキー場→滑雪場）。
+          中文（{withZh} 座）分三種來源：純漢字名稱依固定對照表轉寫成台灣用字（沢→澤、温→溫、スキー場→滑雪場）；
+          片假名名稱用 Wikidata 的中文標籤、一筆一筆挑過；兩邊都查不到、但台灣雪友有通行叫法的（二世谷）
+          由楊醫師指定。
           <strong class="text-head">查不到通行譯名的就只顯示日文</strong>，不自己編一個。
           名稱於 {RESORT_NAMES_CHECKED} 取得。
         </p>

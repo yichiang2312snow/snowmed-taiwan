@@ -12,15 +12,17 @@
 // 多半就是雪場自己用的英文名（Nozawa Onsen Snow Resort、Hakuba Happoone Winter Resort）。
 // 人工逐筆看過，剔除 4 筆接錯對象的、修正 5 筆明顯錯字，細節見 scripts/fetch-resort-names.mjs。
 //
-// ── 中文（83 筆）──
-// 兩種來源，都不是自己翻的：
+// ── 中文（85 筆）──
+// 三種來源，都不是自己翻的：
+//   楊醫師指定 2 筆：台灣雪友的通行叫法（ニセコ → 二世谷），Wikidata 查不到的那幾座。
 //   片假名名稱 12 筆：Wikidata 的中文標籤，一筆一筆人工挑過（簡體轉繁體）。
 //   純漢字名稱 71 筆：依固定對照表轉寫成台灣用字（沢→澤、温→溫、スキー場→滑雪場），
 //                     只換字、不改詞序、不加字。
-// 片假名又查不到通行中文譯名的（ダイナランド、めいほう 之類）一律留 null，只顯示日文。
+// 片假名又查不到通行中文譯名的（ダイナランド、めいほう 之類）一律留 null，只顯示日文 ——
+// 自己音譯一個出來比退回日文更糟。
 //
 // 這個檔案由 scripts/fetch-resort-names.mjs 產生，不要手改。
-// Wikidata 是開放編輯的，重跑後要重看一次輸出，腳本裡那三張人工表也要重新確認。
+// Wikidata 是開放編輯的，重跑後要重看一次輸出，腳本裡那四張人工表也要重新確認。
 
 export interface ResortName {
   /** 跟 japanResortDirectory.ts 的 id 一致 */
@@ -41,8 +43,8 @@ export const RESORT_NAMES: ResortName[] = [
   { id: 'hokkaido-asarigawa-onsen', en: 'Asarigawaonsen Ski Resort', zh: '朝里川溫泉滑雪場' },
   { id: 'hokkaido-kiroro', en: 'Kiroro Snow World', zh: '喜樂樂滑雪世界' },
   { id: 'hokkaido-nakayama-toge', en: 'Nakayama Toge Ski Resort', zh: '中山峠滑雪場' },
-  { id: 'hokkaido-niseko-grand-hirafu', en: 'Niseko Tokyu Grand HIRAFU', zh: null },
-  { id: 'hokkaido-niseko-hanazono', en: 'Niseko Hanazono Resort', zh: null },
+  { id: 'hokkaido-niseko-grand-hirafu', en: 'Niseko Tokyu Grand HIRAFU', zh: '二世谷東急Grand HIRAFU' },
+  { id: 'hokkaido-niseko-hanazono', en: 'Niseko Hanazono Resort', zh: '二世谷HANAZONO度假村' },
   { id: 'hokkaido-rusutsu', en: 'Rusutsu Resort', zh: '留壽都度假村' },
   { id: 'hokkaido-santa-present-park', en: 'Santa Present Park Mallows Gelände', zh: null },
   { id: 'hokkaido-daisetsuzan-kurodake', en: 'Daisetsuzan Kurodake Ski Resort', zh: '大雪山黑岳滑雪場' },
