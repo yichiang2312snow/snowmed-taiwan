@@ -13,6 +13,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SNOW_SOURCES, SNOW_CHECKED } from '../data/snowConditions';
 import { PATROL_RESORTS } from '../data/resortPatrol';
+import { resortName, RESORT_NAMES_CHECKED } from '../data/resortNames';
 
 const REGIONS = Array.from(new Set(SNOW_SOURCES.map((r) => r.region)));
 
@@ -47,14 +48,21 @@ const findPatrol = (name: string) =>
 
 const rows = SNOW_SOURCES.map((r) => {
   const p = findPatrol(r.name);
+  // 日文名稱仍然是主要顯示 —— 使用者點出去看的是日文官網，
+  // 要能在那一頁上認出同一個名字。英文／中文放在下面一行輔助。
+  const n = resortName(r.id);
   return {
     ...r,
+    nameEn: n?.en ?? null,
+    nameZh: n?.zh ?? null,
     patrolPhone: p?.patrol?.phone ?? null,
     patrolLabel: p?.patrol?.label ?? null,
     patrolKind: p?.patrol?.kind ?? null,
   };
 });
 const withPatrol = rows.filter((r) => r.patrolPhone).length;
+const withEn = rows.filter((r) => r.nameEn).length;
+const withZh = rows.filter((r) => r.nameZh).length;
 ---
 
 <BaseLayout
@@ -102,7 +110,7 @@ const withPatrol = rows.filter((r) => r.patrolPhone).length;
         <input
           id="sc-q"
           type="search"
-          placeholder="輸入雪場名稱（日文最準，例如「白馬」「ニセコ」「蔵王」）或都道府県"
+          placeholder="雪場名稱（日文、中文、英文都可以，例如「白馬」「野澤溫泉」「Niseko」）或都道府県"
           class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
         />
         <select
@@ -140,7 +148,7 @@ const withPatrol = rows.filter((r) => r.patrolPhone).length;
             <li
               id={r.id}
               class="sc-row min-w-0 scroll-mt-24 rounded-xl border border-line bg-panel px-4 py-3 target:border-accent target:bg-tint1"
-              data-text={`${r.name} ${r.prefecture} ${r.region}`.toLowerCase()}
+              data-text={`${r.name} ${r.nameZh ?? ''} ${r.nameEn ?? ''} ${r.prefecture} ${r.region}`.toLowerCase()}
               data-region={r.region}
               data-snow={r.snow ? '1' : ''}
               data-lift={r.lift ? '1' : ''}
@@ -151,6 +159,12 @@ const withPatrol = rows.filter((r) => r.patrolPhone).length;
                 <span class="min-w-0 flex-1 font-bold break-words text-head">{r.name}</span>
                 <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
               </div>
+
+              {(r.nameZh || r.nameEn) && (
+                <p class="mt-0.5 text-xs break-words text-muted">
+                  {[r.nameZh, r.nameEn].filter(Boolean).join('　／　')}
+                </p>
+              )}
 
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 {r.snow && (
@@ -225,6 +239,16 @@ const withPatrol = rows.filter((r) => r.patrolPhone).length;
           所以名單上沒有的雪場，不代表它沒有公布雪況 —— 也可能是官網用 JavaScript 動態產生、
           或是擋機器人（志賀高原、竜王就是連首頁都抓不到），程式找不到而已。
           這種情況請直接點官網進去看。
+        </p>
+        <p class="mt-3 text-sm leading-relaxed break-words text-muted">
+          <strong class="text-head">名稱的英文、中文又是怎麼來的？</strong>
+          英文（{withEn} 座）取自 Wikidata 的英文標籤，多半就是雪場自己在用的英文名
+          （Nozawa Onsen Snow Resort、Hakuba Happoone Winter Resort）；人工逐筆看過，
+          把標錯對象的剔除了 —— 有幾筆標的是雪場所在的母公園，不是雪場本身。
+          中文（{withZh} 座）分兩種來源：片假名名稱用 Wikidata 的中文標籤、一筆一筆挑過；
+          純漢字名稱依固定對照表轉寫成台灣用字（沢→澤、温→溫、スキー場→滑雪場）。
+          <strong class="text-head">查不到通行譯名的就只顯示日文</strong>，不自己編一個。
+          名稱於 {RESORT_NAMES_CHECKED} 取得。
         </p>
         <p class="mt-3 text-xs text-muted">
           連結於 {SNOW_CHECKED} 實際打開驗證過，之後<strong class="text-head">每週自動重跑一次</strong>：
