@@ -49,7 +49,7 @@ export interface SnowSource {
 }
 
 /** 連結最後一次實際打開驗證的日期 */
-export const SNOW_CHECKED = '2026-12-06';
+export const SNOW_CHECKED = '2026-12-07';
 
 /** 有雪況頁 70 座、有運行狀況頁 48 座、有即時影像 69 座 */
 export const SNOW_SOURCES: SnowSource[] = [

@@ -84,7 +84,7 @@ export const RESORTS: Resort[] = [
     why: '全日本極少數「新幹線車站就是滑雪場」的地方 —— 出站即是售票、租借、置物櫃與溫泉，不用轉車也不用扛雪具走路。中級雪道佔比最高，官網有完整繁體中文版，還有全中文教學的雪校。行程只有兩三天、或想安排一日滑雪的人，交通效率很難找到更好的選擇。',
     caution:
       '沒有雪道旁的住宿（純日歸型雪場），要住越後湯澤站周邊。也沒有托兒服務 —— 山頂的 Kids Room 是付費預約的休息室，現場沒有人員照看。',
-    officialUrl: 'https://gala.co.jp/zh-CHT/winter/',
+    officialUrl: 'https://gala.co.jp/winter/',
     medicalAnchor: 'yuzawa',
     park: {
       has: true,
@@ -107,10 +107,10 @@ export const RESORTS: Resort[] = [
     family: {
       childcare: null,
       kidsFacilities: '兒童滑雪學校（雙板 4–12 歲、單板 6–12 歲）；山頂有雪橇專用的「雪遊樂園」',
-      kidsTicket: '小學生 ¥4,000（WEB 預購 ¥3,500）；未就學兒童每位大人可免費帶 2 名，第 3 名起適用小學生票價。先前記載的「每月第三個週日小學生免費」在 2026-27 票價頁未見',
+      kidsTicket: '小學生 ¥4,000（WEB 預購 ¥3,000）；未就學兒童每位大人可免費帶 2 名，第 3 名起適用小學生票價。先前記載的「每月第三個週日小學生免費」在 2026-27 票價頁未見',
       rating: 'medium',
       source: 'https://gala.co.jp/winter/hours-pricing/',
-      checkedAt: '2026-11-23',
+      checkedAt: '2026-12-07',
     },
     language: {
       siteLanguages: ['日文', '英文', '繁體中文', '簡體中文', '泰文'],
@@ -134,9 +134,9 @@ export const RESORTS: Resort[] = [
       childYen: 4000,
       season: '2026-27',
       tier: 'mid',
-      note: '纜車＋吊椅一日券。未就學兒童每位大人可免費帶 2 名。比上一季的 ¥6,500 漲了 ¥1,500',
+      note: '纜車＋吊椅一日券窗口價；WEB 預購 ¥7,000／小學生 ¥3,000（2026-12-07 票價頁所列，比 11 月查到的 ¥7,500／¥3,500 再降 ¥500）。未就學兒童每位大人可免費帶 2 名。比上一季的 ¥6,500 漲了 ¥1,500',
       source: 'https://gala.co.jp/winter/hours-pricing/',
-      checkedAt: '2026-11-16',
+      checkedAt: '2026-12-07',
     },
   },
   {
@@ -346,9 +346,9 @@ export const RESORTS: Resort[] = [
       childYen: 4900,
       season: '2026-27',
       tier: 'high',
-      note: '八方尾根旺季價。五龍＋Hakuba47 共通券 ¥10,000、栂池 ¥9,800。早鳥與春季票價明顯較低',
+      note: '八方尾根旺季（12/19–3/22）價，兒童為 6–17 歲。開季期（12/1–12/18）¥6,400／¥3,200；Hakuba Valley 全區一日券 ¥11,100／6–12 歲 ¥6,400。五龍＋Hakuba47 共通券 ¥10,000、栂池 ¥9,800。春季票價另計',
       source: 'https://www.happo-one.jp/en/ticket/',
-      checkedAt: '2026-11-16',
+      checkedAt: '2026-12-07',
     },
   },
   {
@@ -384,19 +384,19 @@ export const RESORTS: Resort[] = [
       childcare: '高天原托兒所收托三個月以上的未就學幼兒，有 3 小時與 5 小時課程，建議提前一週預約',
       kidsFacilities:
         '丸池 Snowland（附輸送帶）、奧志賀 Kids Park 與燒額山家庭雪park（後兩者免費入場）；另有 4–12 歲的兒童滑雪課',
-      kidsTicket: '每月第三個週日小學生以下纜車全日免費；另有「大人＋小孩」一日套票',
+      kidsTicket: '「スキーこどもの日」小學生以下一日券免費，2026-27 季為 12/20、1/17、2/21、3/21、4/18（12 月至 4 月的第三個週日，不是全年每月）；另有「大人＋小孩」一日套票',
       rating: 'high',
-      source: 'https://shigakogen-ski.or.jp/english/kids/',
-      checkedAt: '2026-09-13',
+      source: 'https://shigakogen-ski.or.jp/ticket/index.html',
+      checkedAt: '2026-12-07',
     },
     language: {
       siteLanguages: ['日文', '英文'],
       hasTraditionalChinese: false,
       englishService:
-        'Shiga Kogen International Ski School、Skiwi Ski School、Sugiyama Ski & Snowsports School 等三所提供英語課程',
+        '官方觀光協會英文頁（2026-11-22 版）列出六所英語雪校：Shiga International Ski School、Skiwi Ski School、Sugiyama Ski & Snowsports School、Y\'s Snow & Outdoor School、Canyons Shiga Snowsports School、Ride Shiga Ski School；部分另有義大利文、西班牙文',
       chineseInstructor: null,
       source: 'https://www.shigakogen.gr.jp/english/topics/ski-snowboard-schools.html',
-      checkedAt: '2026-09-13',
+      checkedAt: '2026-12-07',
     },
     skiInOut: {
       level: 'full',
@@ -524,13 +524,13 @@ export const RESORTS: Resort[] = [
     },
     family: {
       childcare:
-        'HANAZONO 的 Niseko Kids Club 日托收 12 個月～4 歲（保母服務收新生兒～15 歲），2026/12/8–2027/3/31，全日 ¥28,000 起，工作人員全員會英語、部分會中文；Niseko Village Kids Club 收 1.5～9 歲，每日限 20 人，2026/12/1–2027/2/28，有英語與普通話教練',
+        'HANAZONO 的 Niseko Kids Club 日托收 12 個月～4 歲（保母服務收新生兒～15 歲），2026/12/8–2027/3/31，全日 ¥28,000、旺季（12/20–2/28）¥31,000，含午餐，工作人員全員會英語、部分會中文；Niseko Village Kids Club 收 1.5～9 歲，每日限 20 人，2026/12/5–2027/2/28（官網 12 月版由 12/1 改為 12/5 起），有英語與普通話教練',
       kidsFacilities:
         '3–6 歲的兒童滑雪學校、HANAZONO 室內攀爬中心與雪胎公園、Niseko Village 室內遊戲中心',
       kidsTicket: '4–12 歲旺季 ¥8,100。官方票價頁沒有標示任何免費年齡，級距從 4 歲起算',
       rating: 'medium',
       source: 'https://hanazononiseko.com/en/winter/activities/daycare',
-      checkedAt: '2026-11-23',
+      checkedAt: '2026-12-07',
     },
     language: {
       siteLanguages: ['日文', '英文', '繁體中文（比羅夫官網）', '簡體中文（比羅夫官網）'],
@@ -671,9 +671,9 @@ export const RESORTS: Resort[] = [
       hasTraditionalChinese: true,
       englishService: '兒童雪校對應英語',
       chineseInstructor:
-        '官方掛牌的「富良野中文教室」提供中文與廣東話課程，初級到高級皆有；兒童雪校也對應中文',
-      source: 'https://www.princehotels.com/zh-tw/ski/furano/',
-      checkedAt: '2026-09-13',
+        '官方英文站掛牌的「Furano Chinese Snow School (official)」提供普通話與廣東話課程，初級到進階皆有，設在新富良野王子飯店 1 樓；初學者「Magic Lessons」對應日、英、普通話、廣東話；兒童雪校パンダルマン對應日、英、中文。注意：繁中官網內容仍停在 2019-20 季，沒有列出中文雪校，請以英文站或日文雪校頁為準',
+      source: 'https://www.princehotels.com/en/ski/furano/',
+      checkedAt: '2026-12-07',
     },
     skiInOut: {
       level: 'full',

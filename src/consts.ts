@@ -300,7 +300,7 @@ export const TOOLS = [
     href: '/tools/japan-resorts',
     id: 'SMT-T-01',
     version: TOOLS_VERSION,
-    updated: '2026-11-23',
+    updated: '2026-12-07',
     category: 'prep',
     name: '日本雪場選擇指引',
     emoji: '🗾',

@@ -27,6 +27,117 @@ export interface ResortUpdate {
 }
 
 export const RESORT_UPDATES: ResortUpdate[] = [
+  // ── 2026-12-07 ──────────────────────────────────────
+  {
+    date: '2026-12-07',
+    resortId: 'hakuba',
+    kind: 'safety',
+    title: '白馬：八方尾根 12/8–12/11 暫停滑雪營業，原因是持續降雨、無法確保雪道安全',
+    summary:
+      '八方尾根官方 12/7 公告，12/8（二）至 12/11（五）暫停滑雪營業，理由是連日降雨、難以確保安全的雪道條件；觀光用的ゴンドラ與アルペンクワッド照常運行。12/12 起是否恢復，官方會在 12/11 10:00 公告。Hakuba Valley 首頁的各雪場狀態（12/5–12/7 更新）：五龍、栂池部分開放，Hakuba47 全線開放，鹿島槍關閉，乗鞍與 Cortina 尚未開季；首頁「雪崩情報」欄仍是 2026/4/6 的舊資料，請勿當作現況。八方票價頁本季列出開季期（12/1–12/18）一日券 ¥6,400／¥3,200，本站卡片已補上。',
+    source: 'https://www.happo-one.jp/news/40097/',
+    sourceLabel: '白馬八方尾根 官方公告（営業休止）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'nozawa',
+    kind: 'safety',
+    title: '野澤溫泉：12/6 起全面停業、恢復日未定；12/11 起長坂～日影車輛管制；12/12 起只開觀光纜車',
+    summary:
+      '官方 12/4 公告：積雪持續偏少、氣溫偏高且 12/6 預報有雨，12/5 營業到當天為止，12/6（日）起暫停營業，何時恢復要看之後的降雪再另行公告（英文站 12/5 同步發布）。12/5 另一則公告：12/11（五）起到雪季結束，長坂～日影之間一般車輛禁止通行，要去日影ゲレンデ或キッズパーク的人改搭遊ロード、ナスキー號或長坂トリプル；レストラン大瀧、お宿たまゆら到第一停車場的路段冬季同樣封閉。12/7 再公告 12/12 起觀光ゴンドラ開始營業，但在雪道開放之前不能滑雪。12 月中旬前要去野澤的人，出發前請再看一次官網。',
+    source: 'https://nozawaski.com/report/41653/',
+    sourceLabel: '野沢温泉スキー場 官方公告（12月6日以降の営業休止）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'furano',
+    kind: 'safety',
+    title: '富良野：十勝岳 12/4 解說資料維持噴火警戒 2 級，雪場官網仍只掛 9 月的 3 級公告',
+    summary:
+      '氣象廳 12/4 16:00 發布的十勝岳第 39 號解說資料：火口周邊警報（噴火警戒レベル 2、火口周辺規制）持續，62-2 火口周邊約 1.5 公里仍可能噴火；10/16 由 3 級降為 2 級的紀錄不變，規制地區為美瑛町、上富良野町、新得町，富良野市與南富良野町不在名單。富良野滑雪場官網的公告清單仍只有 9 月「レベル 3 引き上げ」那份 PDF，沒有降級後的更新。雪場 12/7 開放 4 條雪道（D1、D2、A2 全開、A1 部分）與 2 部纜車；プレミアムゾーン因裂縫仍不開放。',
+    source: 'https://www.data.jma.go.jp/vois/data/report/activity_info/108.html',
+    sourceLabel: '氣象廳 十勝岳 火山活動解說資料（第 39 號）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'shigakogen',
+    kind: 'season',
+    title: '志賀高原：12/7 營業案內 —— 焼額山、高天ヶ原、一の瀬、熊の湯、横手山部分開放；兒童免費日改為 12–4 月',
+    summary:
+      '索道協會 12/7 公告目前營業的區域：焼額山 12/4 起只開 E1 サウスコース（970 公尺）與 E 第 4 ロマンス；高天ヶ原第 2 トリプル、一の瀬第 2 ペア B 線 12/4 起運行；熊の湯第 2 ペア 11/21 起運行；横手山第 4 ペア運行但第 1 スカイ 12/7 起暫停，第 1 ゲレンデ關閉期間在レストランあかり與第 2 ゲレンデ入口之間有接駁車（8:30–15:30）。其他雪場開放日「決まり次第」再公告，官方也提醒部分區域積雪不足。票價頁的「スキーこどもの日」本季為 12/20、1/17、2/21、3/21、4/18 五天，是 12 月到 4 月的第三個週日，本站原寫「每月」已更正。官方觀光協會英文頁列出六所英語雪校（本站原寫三所，已更新）。英文 kids 頁的托兒所與焼額山兒童雪園日期仍是 2023–25 年的舊資料。',
+    source: 'https://shigakogen-ski.or.jp/winter/news/2026/12/open.html',
+    sourceLabel: '志賀高原索道協会 官方公告（スキー場営業のご案内）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'karuizawa',
+    kind: 'season',
+    title: '輕井澤王子：12/7 公告今後雪道開放預定；目前 14 條開 2 條、デビューパーク尚未開放',
+    summary:
+      '官方 12/7 公告「今後のオープン予定について」：後續雪道會依積雪與雪道狀況陸續開放，具體日期在附件 PDF（本次無法讀取內文，請自行開啟）。雪道頁 12/7 狀態：14 條開 2 條（B1 くりの木、D1 プリンス）、8 部纜車開 2 部、くりの木パーク可用、デビューパーク不可用、スノーマンパーク部分開放；山麓積雪 50 公分、全為人工雪。票價（開季期 ¥8,000、正規期 ¥10,000、トップ ¥12,000、ハイトップ ¥13,000、小學生以下免費）與雪道數（初 8／中 3／上 3）都與本站相同。繁中官網列出的中文課程：王子滑雪學校（全中文雙板與單板，滿 3 歲）、SAKURA YUKI 滑雪學校（中文，3 歲以上）；其餘四所雪校以英語授課。',
+    source: 'https://www.princehotels.co.jp/ski/karuizawa/informations/open2026',
+    sourceLabel: '軽井沢プリンスホテルスキー場 官方公告（今後のオープン予定）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'gala',
+    kind: 'price',
+    title: 'GALA 湯澤：WEB 一日券降為 ¥7,000／小學生 ¥3,000；繁體中文站網址回 404',
+    summary:
+      '官方票價頁 12/7 所列 WEB 一日券為大人 ¥7,000、小學生 ¥3,000（11 月查到的是 ¥7,500／¥3,500），窗口價 ¥8,000／¥4,000 不變；未就學兒童每位大人免費 2 名、第 3 名起以小學生價計。營業期間不變：12/12–12/18 觀光營業不能滑雪、12/19 起滑雪營業到 2027/5/5。本站原本引用的繁體中文首頁 gala.co.jp/zh-CHT/winter/ 現在回 404，zh-cht、en 路徑也都 404，只有日文版能開；卡片的官網連結已暫改為日文版，繁中版是否還在要人工到官網語言選單確認。雪道頁本季列 16 條（北 6、中央 5、南 4、下山 1），南區整季休止不變。11/19 另有一份「27 GALA ウィンターシーズンの営業について」PDF，本次無法讀取。',
+    source: 'https://gala.co.jp/winter/hours-pricing/',
+    sourceLabel: 'GALA湯沢 官方 営業時間・料金頁',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'niseko',
+    kind: 'facility',
+    title: '二世谷：Niseko Village Kids Club 改為 12/5 起；HANAZONO 托兒旺季價 ¥31,000；三座公園 12/7 開放',
+    summary:
+      'Niseko Village 官網 Kids Club 頁現在寫 2026/12/5–2027/2/28（11 月版為 12/1 起），1.5～9 歲、每日 20 名、超時每 30 分鐘 ¥4,000。HANAZONO 托兒頁補列旺季（12/20–2/28）價：全日 ¥31,000、上午 ¥21,600、下午 ¥16,200；非旺季全日 ¥28,000 不變，保母每小時 ¥6,600（旺季 ¥7,260）、至少 3 小時。HANAZONO 三座 terrain park 12/7 起營業（到 4/11，依雪況調整），Hanazono Park 的 8–12 公尺跳台要到季中才完成。夜滑 12/12 起，HANAZONO 延長到 20:00。Niseko United 11/25 新聞仍寫 Village 森のゴンドラ第一段「預定」12 月啟用，本站 11 月寫的「本季啟用」尚未看到正式啟用公告。全山券票價與本站相同。',
+    source: 'https://www.niseko-village.com/kids-club/',
+    sourceLabel: 'Niseko Village 官方 Kids Club 頁',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'rusutsu',
+    kind: 'season',
+    title: '留壽都：12/7 只開 Mt. Isola 部分雪道與 West Mt. 一條，East Mt. 與フリーダムパーク尚未開放',
+    summary:
+      '官方「winter open」頁 12/7 列出開放範圍：Mt. Isola 的 Steamboat A／B、Isola Grand、Isola D 及各 Bypass、Furikozawa 下段；West Mt. 只開 White Lover 與サムライキッズパーク一部分；纜車開 Isola No.1 Quad、Isola Gondola、West No.1 Quad，其餘雪道全部關閉。East Mt. 關閉、停車場也關閉，只開 West Mt. 飯店側停車；フリーダムパーク位在 East Mt.，所以目前不在開放範圍（官網預定 12 月下旬開）。首頁天氣 12/7 7:45：West Mt. 積雪 25 公分、Mt. Isola 35 公分。票價、保育園（滿 1 歲、19 名、週二休、每小時 ¥2,000）與本站相同；國際雪校頁明文只提供英語課程。',
+    source: 'https://rusutsu.com/en/information/winter-open/',
+    sourceLabel: 'ルスツリゾート 官方 Winter Open 頁',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: 'furano',
+    kind: 'facility',
+    title: '富良野：中文雪校的來源改為英文官方站；繁中官網內容停在 2019-20 季',
+    summary:
+      '本站卡片原引用的繁中官網（princehotels.com/zh-tw）目前顯示的營業期間是「2019 年 12 月 14 日～2020 年 3 月 31 日」、一日券 ¥6,000，是六年前的資料，也沒有列出中文雪校。改查英文官方站：「Furano Chinese Snow School (official)」提供普通話與廣東話課程，設在新富良野王子飯店 1 樓；初學者「Magic Lessons」對應日、英、普通話、廣東話；日文雪校頁的パンダルマンキッズスクール（3–6 歲，12/12 起）寫「日本語・英語・中国語」。卡片的語言來源已改為英文站。票價（12/5–3/22 ¥9,000、小學生以下免費）、28 條雪道（初 11／中 10／上 7）、新富良野王子「到雪道 0 分鐘」都與本站相同。',
+    source: 'https://www.princehotels.com/en/ski/furano/',
+    sourceLabel: '富良野スキー場 官方英文站（Lessons）',
+    sourceLevel: 'official',
+  },
+  {
+    date: '2026-12-07',
+    resortId: null,
+    kind: 'season',
+    title: '苗場、TOMAMU 查證無異動；苗場繁中站仍是 2025-26 舊票價',
+    summary:
+      '苗場：票價（區域券 ¥9,800、Mt. Naeba ¥11,800、小學生以下免費）、營業 12/18–4/4、ドラゴンドラ 12/26–3/22、24 條雪道（初 10／中 6／上 8）、飯店整修到 12/10 都與本站相同，目前尚未開季。注意繁中官網（princehotels.com/zh-hant）票價表還是 2025-26 季的 ¥7,800，請以日文站為準。TOMAMU：12/1 已開季，12/7 積雪山頂 79 公分、山麓 40 公分；票價、29 條雪道（上 4／中 14／初 10／初心 1）、托兒（滿 5 個月、12/1–4/5）、日英中教練都與本站相同；雪校頁另提醒不要找非公認的「海賊スキースクール」，在那類課程發生的事故度假村不負責。',
+    source: 'https://www.princehotels.co.jp/ski/naeba/winter/lift/',
+    sourceLabel: '苗場スキー場 官方リフト券頁（TOMAMU 另見 snowtomamu.jp）',
+    sourceLevel: 'official',
+  },
   // ── 2026-11-23 ──────────────────────────────────────
   {
     date: '2026-11-23',
@@ -211,4 +322,4 @@ export const RESORT_UPDATES: ResortUpdate[] = [
  * 最近一次「檢查」的日期（每週排程跑完就改成當天，就算沒有異動也要改）。
  * 頁面上的「上次查證」顯示這個，而不是最後一則更新的日期。
  */
-export const LAST_CHECKED = '2026-11-23';
+export const LAST_CHECKED = '2026-12-07';
