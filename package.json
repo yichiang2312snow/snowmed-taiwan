@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:snow": "node scripts/check-snow-sources.mjs",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "build:map": "node scripts/build-japan-map.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

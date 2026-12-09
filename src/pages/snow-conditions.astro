@@ -14,6 +14,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SNOW_SOURCES, SNOW_CHECKED } from '../data/snowConditions';
 import { PATROL_RESORTS } from '../data/resortPatrol';
 import { resortName, RESORT_NAMES_CHECKED } from '../data/resortNames';
+import { regionZh } from '../data/japanRegions';
+import JapanSnowMap from '../components/JapanSnowMap.astro';
+import { JAPAN_MAP_SOURCE } from '../data/japanMap';
 
 const REGIONS = Array.from(new Set(SNOW_SOURCES.map((r) => r.region)));
 
@@ -116,6 +119,8 @@ const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
         </p>
       </div>
 
+      <JapanSnowMap rows={rows} regions={REGIONS} />
+
       <!-- 搜尋與篩選 -->
       <div class="mt-7 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <label class="sr-only" for="sc-q">搜尋雪場</label>
@@ -134,7 +139,7 @@ const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
           {
             REGIONS.map((g) => (
               <option value={g}>
-                {g}（{SNOW_SOURCES.filter((r) => r.region === g).length}）
+                {regionZh(g)}（{SNOW_SOURCES.filter((r) => r.region === g).length}）
               </option>
             ))
           }
@@ -262,6 +267,12 @@ const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
           由楊醫師指定。
           <strong class="text-head">查不到通行譯名的就只顯示日文</strong>，不自己編一個。
           名稱於 {RESORT_NAMES_CHECKED} 取得。
+        </p>
+        <p class="mt-3 text-xs text-muted">
+          上面那張日本地圖的都道府縣外形取自 {JAPAN_MAP_SOURCE}，只做投影與簡化，形狀沒有手動修過；
+          沖縄県與小笠原、奄美諸島沒有畫（沒有雪場，而且離本土太遠，畫進去整張圖會縮成一條）。
+          地區名稱用中文寫法 ——「中国」指的是日本的中国地方（鳥取、島根、岡山、広島、山口），
+          為了不跟別的地方搞混，頁面上一律寫成「中國地方」。
         </p>
         <p class="mt-3 text-xs text-muted">
           連結於 {SNOW_CHECKED} 實際打開驗證過，之後<strong class="text-head">每週自動重跑一次</strong>：

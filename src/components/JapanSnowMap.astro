@@ -1,0 +1,319 @@
+---
+/**
+ * 雪況查詢用的日本地圖：滑鼠移到哪一區，右邊就列出那一區的雪場。
+ *
+ * 形狀取自 Natural Earth（公眾領域），由 scripts/build-japan-map.mjs 產生 ——
+ * 海岸線是地理事實，不手畫。
+ *
+ * 刻意做的幾個決定：
+ *  1. 地圖上平常不寫地區名字。十個名字擠在本州中部一定重疊，寫了反而看不清；
+ *     改成「滑到哪一區，就在那一區正中央浮出名字」，一次只出現一個。
+ *  2. hover 不是唯一的入口。手機沒有 hover，小區域（四國、北陸）也不好點，
+ *     所以右邊預設就列出十個地區（含座數），點名字跟點地圖等效。
+ *  3. 這張圖是「下面那份清單的篩選器」，不是另一份資料。點下去等於去動
+ *     #sc-region 那個下拉選單，狀態只有一份，不會兩邊不一致。
+ */
+import { JAPAN_PREFECTURES, JAPAN_MAP_VIEWBOX, JAPAN_REGION_CENTERS } from '../data/japanMap';
+import { regionZh } from '../data/japanRegions';
+
+interface Row {
+  id: string;
+  nameMain: string;
+  prefecture: string;
+  region: string;
+  snow: string | null;
+  lift: string | null;
+  cam: string | null;
+  patrolPhone: string | null;
+}
+
+interface Props {
+  rows: Row[];
+  /** 地區顯示順序（由北到南），由頁面傳進來 */
+  regions: string[];
+}
+
+const { rows, regions } = Astro.props;
+
+const groups = regions.map((region) => ({
+  region,
+  zh: regionZh(region),
+  list: rows.filter((r) => r.region === region),
+}));
+
+const prefsOf = (region: string) => JAPAN_PREFECTURES.filter((p) => p.region === region);
+const centerOf = (region: string) => JAPAN_REGION_CENTERS.find((c) => c.region === region);
+
+// 地圖上每個縣都要屬於某個有雪場的地區，不然會有縣默默消失
+const orphans = JAPAN_PREFECTURES.filter((p) => !regions.includes(p.region));
+if (orphans.length) {
+  throw new Error(
+    '地圖上這幾個縣的 region 不在雪況資料裡：' + orphans.map((p) => p.nameJa + '/' + p.region).join('、')
+  );
+}
+
+/** 這一座有哪幾種資訊，用來在清單上標記號 */
+const marks = (r: Row) =>
+  [r.snow && '❄', r.lift && '🚡', r.cam && '📷', r.patrolPhone && '☎'].filter(Boolean).join('');
+---
+
+<div class="mt-7 rounded-2xl border border-line bg-panel p-4 sm:p-5">
+  <p class="text-sm leading-relaxed break-words text-muted">
+    <strong class="text-head">用地圖找</strong>：滑鼠移到哪一區，旁邊就列出那一區的雪場；
+    <strong class="text-head">點一下</strong>會把下面的清單篩成那一區。手機請直接點地圖或右邊的地區名稱。
+  </p>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:gap-6">
+    <svg
+      id="jm-svg"
+      viewBox={JAPAN_MAP_VIEWBOX}
+      class="mx-auto h-auto w-full max-w-[300px] md:max-w-none md:self-start"
+      role="group"
+      aria-label="日本地圖，分成十個地區，可以點選篩選雪場"
+    >
+      {
+        groups.map((g) => (
+          <g
+            class="jm-region"
+            data-region={g.region}
+            tabindex="0"
+            role="button"
+            aria-label={`${g.zh}，${g.list.length} 座雪場`}
+            data-zh={g.zh}
+            data-cx={centerOf(g.region)?.x ?? 0}
+            data-cy={centerOf(g.region)?.y ?? 0}
+          >
+            <title>{g.zh}（{g.list.length} 座）</title>
+            {prefsOf(g.region).map((p) => (
+              <path d={p.d} />
+            ))}
+          </g>
+        ))
+      }
+      {/* 只有滑到的那一區才浮出名字，所以不會重疊 */}
+      <text id="jm-active" class="jm-active" x="0" y="0" aria-hidden="true"></text>
+    </svg>
+
+    <div class="min-w-0">
+      {/* 預設：十個地區（手機跟鍵盤使用者靠這個，不靠 hover） */}
+      <div id="jm-hint" class="jm-pane">
+        <p class="text-xs font-bold text-muted">選一個地區</p>
+        <div class="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          {
+            groups.map((g) => (
+              <button
+                type="button"
+                class="jm-chip min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2 text-left text-xs font-bold text-head hover:border-accent hover:bg-tint1"
+                data-region={g.region}
+              >
+                <span class="block break-words">{g.zh}</span>
+                <span class="block text-[11px] font-normal text-muted">{g.list.length} 座</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="mt-3 text-[11px] leading-relaxed text-muted">
+          ❄ 雪況頁　🚡 運行狀況　📷 即時影像　☎ 巡邏隊電話
+        </p>
+      </div>
+
+      {
+        groups.map((g) => (
+          <div class="jm-pane" data-pane={g.region} hidden>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="text-sm font-bold text-head">
+                {g.zh}
+                <span class="ml-1.5 text-xs font-normal text-muted">{g.list.length} 座</span>
+              </p>
+              <button
+                type="button"
+                class="jm-clear rounded-lg border border-line bg-surface px-2 py-1 text-[11px] font-bold text-muted hover:border-accent hover:text-head"
+              >
+                ← 看全部
+              </button>
+            </div>
+            <ul class="mt-2 max-h-[21rem] space-y-1 overflow-y-auto pr-1">
+              {g.list.map((r) => (
+                <li class="min-w-0">
+                  <a
+                    href={`#${r.id}`}
+                    class="jm-pick flex min-w-0 items-baseline gap-2 rounded-lg px-2 py-1 text-xs hover:bg-tint1"
+                    data-region={r.region}
+                  >
+                    <span class="min-w-0 flex-1 font-bold break-words text-head">{r.nameMain}</span>
+                    <span class="shrink-0 text-[11px] text-muted">{r.prefecture}</span>
+                    <span class="shrink-0 text-[11px]">{marks(r)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 陸地：用半透明的 tint，亮色與暗色主題都能直接套 */
+  .jm-region path {
+    fill: var(--color-tint2);
+    stroke: var(--color-line);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  .jm-region {
+    cursor: pointer;
+    outline: none;
+  }
+  /* 選定的那一區（= 下面清單正在篩的那一區） */
+  .jm-region.is-on path {
+    fill: var(--color-accent);
+    fill-opacity: 0.45;
+    stroke: var(--color-accent);
+  }
+  /* 滑鼠或鍵盤正指著的那一區 */
+  .jm-region.is-hot path {
+    fill: var(--color-accent);
+    fill-opacity: 0.85;
+    stroke: var(--color-accent);
+  }
+  .jm-region:focus-visible path {
+    stroke: var(--color-head);
+    stroke-width: 2.5;
+  }
+  .jm-active {
+    fill: var(--color-head);
+    paint-order: stroke;
+    stroke: var(--color-panel);
+    stroke-width: 7;
+    font-size: 46px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .jm-active.is-shown {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .jm-region path,
+    .jm-active {
+      transition:
+        fill-opacity 0.12s linear,
+        opacity 0.12s linear;
+    }
+  }
+</style>
+
+<script>
+  const svg = document.getElementById('jm-svg');
+  const hint = document.getElementById('jm-hint');
+  const label = document.getElementById('jm-active');
+  const sel = document.getElementById('sc-region') as HTMLSelectElement | null;
+  const q = document.getElementById('sc-q') as HTMLInputElement | null;
+  const has = document.getElementById('sc-has') as HTMLSelectElement | null;
+
+  if (svg && hint && label) {
+    const gs = Array.from(svg.querySelectorAll<SVGGElement>('.jm-region'));
+    const panes = new Map<string, HTMLElement>();
+    for (const p of document.querySelectorAll<HTMLElement>('[data-pane]')) {
+      panes.set(p.dataset.pane ?? '', p);
+    }
+    // 名字浮在哪裡：用各地區的面積重心，由 build-japan-map.mjs 算出來放在 g 上
+    const centers = new Map<string, { x: string; y: string; text: string }>();
+    for (const g of gs) {
+      centers.set(g.dataset.region ?? '', {
+        x: g.dataset.cx ?? '0',
+        y: g.dataset.cy ?? '0',
+        text: g.dataset.zh ?? g.dataset.region ?? '',
+      });
+    }
+
+    /** 目前「鎖定」的地區（下拉選單選的那個），空字串代表全部 */
+    let locked = sel?.value ?? '';
+
+    const paint = (hot: string) => {
+      for (const g of gs) {
+        const r = g.dataset.region ?? '';
+        g.classList.toggle('is-hot', r === hot);
+        g.classList.toggle('is-on', r !== hot && r === locked);
+      }
+      const shown = hot || locked;
+      for (const [r, p] of panes) p.hidden = r !== shown;
+      hint.hidden = !!shown;
+      const c = shown ? centers.get(shown) : undefined;
+      if (c) {
+        label.setAttribute('x', c.x);
+        label.setAttribute('y', c.y);
+        label.textContent = c.text;
+        label.classList.add('is-shown');
+      } else {
+        label.classList.remove('is-shown');
+      }
+    };
+
+    /** 選定一區。hot 是「指標還停在哪一區」—— 點完不該讓手指下面那一區突然變暗 */
+    const pick = (r: string, hot = r) => {
+      locked = r;
+      if (sel && sel.value !== r) {
+        sel.value = r;
+        sel.dispatchEvent(new Event('change'));
+      }
+      paint(hot);
+    };
+
+    // 用事件委派：指標在海上（兩區之間的空隙）移動時不會留著上一區的殘影
+    const regionAt = (e: Event) =>
+      (e.target as Element | null)?.closest<SVGGElement>('.jm-region')?.dataset.region ?? '';
+    svg.addEventListener('mouseover', (e) => paint(regionAt(e)));
+    svg.addEventListener('mouseout', (e) => {
+      const to = (e as MouseEvent).relatedTarget as Element | null;
+      if (!to || !to.closest?.('.jm-region')) paint('');
+    });
+    for (const g of gs) {
+      const r = g.dataset.region ?? '';
+      g.addEventListener('focus', () => paint(r));
+      g.addEventListener('blur', () => paint(''));
+      g.addEventListener('click', () => pick(r));
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pick(r);
+        }
+      });
+    }
+
+    for (const b of document.querySelectorAll<HTMLElement>('.jm-chip')) {
+      const r = b.dataset.region ?? '';
+      b.addEventListener('mouseenter', () => paint(r));
+      b.addEventListener('mouseleave', () => paint(''));
+      b.addEventListener('focus', () => paint(r));
+      b.addEventListener('blur', () => paint(''));
+      b.addEventListener('click', () => pick(r));
+    }
+
+    for (const b of document.querySelectorAll<HTMLElement>('.jm-clear')) {
+      b.addEventListener('click', () => pick('', ''));
+    }
+
+    // 點清單裡的雪場名字 → 跳到下面那一列。
+    // 先把篩選條件放寬到「看得到這一列」，不然錨點跳過去是空的。
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('.jm-pick')) {
+      a.addEventListener('click', () => {
+        if (q) q.value = '';
+        if (has) has.value = '';
+        pick(a.dataset.region ?? '', '');
+      });
+    }
+
+    // 下拉選單是唯一的狀態來源：別人改了它，地圖要跟著亮
+    sel?.addEventListener('change', () => {
+      locked = sel.value;
+      paint('');
+    });
+
+    paint('');
+  }
+</script>
