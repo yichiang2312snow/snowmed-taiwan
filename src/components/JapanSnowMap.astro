@@ -12,8 +12,17 @@
  *     所以右邊預設就列出十個地區（含座數），點名字跟點地圖等效。
  *  3. 這張圖是「下面那份清單的篩選器」，不是另一份資料。點下去等於去動
  *     #sc-region 那個下拉選單，狀態只有一份，不會兩邊不一致。
+ *  4. 每座雪場畫一個點。點是「大概在哪裡」，不是雪道位置，所以不做成可以點的目標 ——
+ *     pointer-events 關掉，滑鼠永遠是在選「地區」，不會因為手抖點到別的東西。
+ *     查不到座標的不畫，不用地區中心湊數（湊出來的點會讓人以為雪場在那裡）。
  */
-import { JAPAN_PREFECTURES, JAPAN_MAP_VIEWBOX, JAPAN_REGION_CENTERS } from '../data/japanMap';
+import {
+  JAPAN_PREFECTURES,
+  JAPAN_MAP_VIEWBOX,
+  JAPAN_REGION_CENTERS,
+  projectJapan,
+} from '../data/japanMap';
+import { resortCoord } from '../data/resortCoords';
 import { regionZh } from '../data/japanRegions';
 
 interface Row {
@@ -35,11 +44,24 @@ interface Props {
 
 const { rows, regions } = Astro.props;
 
-const groups = regions.map((region) => ({
-  region,
-  zh: regionZh(region),
-  list: rows.filter((r) => r.region === region),
-}));
+const groups = regions.map((region) => {
+  const list = rows.filter((r) => r.region === region);
+  return {
+    region,
+    zh: regionZh(region),
+    list,
+    // 地圖上的點：查得到座標的才畫
+    dots: list
+      .map((r) => {
+        const c = resortCoord(r.id);
+        return c ? { id: r.id, name: r.nameMain, ...projectJapan(c.lat, c.lon) } : null;
+      })
+      .filter((d) => d !== null),
+  };
+});
+
+/** 有座標、畫得出點的座數 */
+const withDot = groups.reduce((n, g) => n + g.dots.length, 0);
 
 const prefsOf = (region: string) => JAPAN_PREFECTURES.filter((p) => p.region === region);
 const centerOf = (region: string) => JAPAN_REGION_CENTERS.find((c) => c.region === region);
@@ -61,6 +83,7 @@ const marks = (r: Row) =>
   <p class="text-sm leading-relaxed break-words text-muted">
     <strong class="text-head">用地圖找</strong>：滑鼠移到哪一區，旁邊就列出那一區的雪場；
     <strong class="text-head">點一下</strong>會把下面的清單篩成那一區。手機請直接點地圖或右邊的地區名稱。
+    圖上每一個小點是一座雪場（{withDot} 座），標的是大概位置，不是雪道。
   </p>
 
   <div class="mt-4 grid gap-4 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:gap-6">
@@ -86,6 +109,9 @@ const marks = (r: Row) =>
             <title>{g.zh}（{g.list.length} 座）</title>
             {prefsOf(g.region).map((p) => (
               <path d={p.d} />
+            ))}
+            {g.dots.map((d) => (
+              <circle class="jm-dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="7" />
             ))}
           </g>
         ))
@@ -182,6 +208,18 @@ const marks = (r: Row) =>
     stroke: var(--color-head);
     stroke-width: 2.5;
   }
+  /* 雪場的點。不吃滑鼠事件 —— 滑鼠永遠是在選地區，不會點到點 */
+  .jm-dot {
+    fill: var(--color-head);
+    fill-opacity: 0.45;
+    pointer-events: none;
+  }
+  /* 選到或滑到的那一區：點改成底色，壓在亮藍色上才看得見 */
+  .jm-region.is-on .jm-dot,
+  .jm-region.is-hot .jm-dot {
+    fill: var(--color-surface);
+    fill-opacity: 0.95;
+  }
   .jm-active {
     fill: var(--color-head);
     paint-order: stroke;
@@ -199,6 +237,7 @@ const marks = (r: Row) =>
   }
   @media (prefers-reduced-motion: no-preference) {
     .jm-region path,
+    .jm-dot,
     .jm-active {
       transition:
         fill-opacity 0.12s linear,

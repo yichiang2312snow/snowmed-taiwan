@@ -17,6 +17,7 @@ import { resortName, RESORT_NAMES_CHECKED } from '../data/resortNames';
 import { regionZh } from '../data/japanRegions';
 import JapanSnowMap from '../components/JapanSnowMap.astro';
 import { JAPAN_MAP_SOURCE } from '../data/japanMap';
+import { RESORT_COORDS, RESORT_COORDS_CHECKED } from '../data/resortCoords';
 
 const REGIONS = Array.from(new Set(SNOW_SOURCES.map((r) => r.region)));
 
@@ -78,6 +79,8 @@ const withEn = rows.filter((r) => r.nameEn).length;
 const withZh = rows.filter((r) => r.nameZh).length;
 /** 沒有中文、但有英文（大字會顯示英文）的座數 */
 const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
+/** 地圖上的點：座標各有幾筆來自哪裡 */
+const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
 ---
 
 <BaseLayout
@@ -273,6 +276,16 @@ const withEn2 = rows.filter((r) => !r.nameZh && r.nameEn).length;
           沖縄県與小笠原、奄美諸島沒有畫（沒有雪場，而且離本土太遠，畫進去整張圖會縮成一條）。
           地區名稱用中文寫法 ——「中国」指的是日本的中国地方（鳥取、島根、岡山、広島、山口），
           為了不跟別的地方搞混，頁面上一律寫成「中國地方」。
+        </p>
+        <p class="mt-3 text-sm leading-relaxed break-words text-muted">
+          <strong class="text-head">圖上那些點呢？</strong>
+          每一個點是一座雪場的大概位置（不是雪道的位置，也不要拿來導航）。{RESORT_COORDS.length} 座都查得到：
+          {coordSrc('wiki')} 座取自日文維基條目的資訊框、{coordSrc('wikidata')} 座取自 Wikidata 的
+          P625（資訊框沒寫座標的那些）、{coordSrc('official')} 座（蔵王猿倉）兩邊都查不到，
+          回雪場官網的アクセス頁找到。每一筆都用縣界驗過落點：
+          <strong class="text-head">離索引標的都道府縣超過 5 公里就不採用</strong>，
+          配錯雪場、經緯度顛倒那種錯會被這一關擋掉。留 5 公里的餘裕，是因為真的有雪場
+          騎在縣界上（横手山・渋峠、湯の丸、軽井沢、奧伊吹）。座標於 {RESORT_COORDS_CHECKED} 取得。
         </p>
         <p class="mt-3 text-xs text-muted">
           連結於 {SNOW_CHECKED} 實際打開驗證過，之後<strong class="text-head">每週自動重跑一次</strong>：

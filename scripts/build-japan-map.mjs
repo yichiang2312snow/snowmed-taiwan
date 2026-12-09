@@ -223,6 +223,18 @@ const header = `// 雪況查詢那張日本地圖的形狀
 /** SVG 的 viewBox；x 往東、y 往南 */
 export const JAPAN_MAP_VIEWBOX = '0 0 ${W} ${H}';
 
+/**
+ * 把經緯度換成這張圖上的座標（畫雪場的點用）。
+ * 用的是畫縣界時那一組參數 —— 同一個 Mercator、同一個縮放、同一個原點，
+ * 所以點一定落在對的縣裡，不會跟底圖差一點點。
+ * 這幾個數字由 scripts/build-japan-map.mjs 一起算出來，不要單獨改。
+ */
+export function projectJapan(lat: number, lon: number): { x: number; y: number } {
+  const rad = Math.PI / 180;
+  const mercY = -Math.log(Math.tan(Math.PI / 4 + (lat * rad) / 2)) / rad;
+  return { x: (lon - ${x0}) * ${k}, y: (mercY - ${y0}) * ${k} };
+}
+
 /** 形狀的來源，頁面上要標註 */
 export const JAPAN_MAP_SOURCE = 'Natural Earth 10m admin-1 states & provinces（公眾領域）';
 export const JAPAN_MAP_CHECKED = '${TODAY}';
