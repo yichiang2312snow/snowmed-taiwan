@@ -232,4 +232,4 @@ export const TRAINING_ARTICLE_LOG: TrainingArticleLog[] = [
 ];
 
 /** 上次對照文章的日期（YYYY-MM-DD）。有沒有異動都要更新，頁面上會顯示 */
-export const TRAINING_LAST_CHECKED = '2026-12-04';
+export const TRAINING_LAST_CHECKED = '2026-12-11';
