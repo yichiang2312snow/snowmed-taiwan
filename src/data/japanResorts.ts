@@ -116,9 +116,9 @@ export const RESORTS: Resort[] = [
       siteLanguages: ['日文', '英文', '繁體中文', '簡體中文', '泰文'],
       hasTraditionalChinese: true,
       englishService: '巨人滑雪學校（Giant Ski School）與 SORA International 提供英語課程；官網 2026-27 雪校頁未再列出先前的 CANYONS',
-      chineseInstructor: '巨人滑雪學校提供英語、中文、廣東話教學；SORA International 提供英語、泰語、中文課程',
+      chineseInstructor: '巨人滑雪學校提供英語、中文、廣東話教學；SORA International 提供英語、泰語、中文課程。官網 12 月版另列 Yuzawa WOW Ski School 為「多言語」但未寫明語種',
       source: 'https://gala.co.jp/winter/examination-school/',
-      checkedAt: '2026-11-23',
+      checkedAt: '2026-12-14',
     },
     skiInOut: {
       level: 'none',
@@ -451,12 +451,12 @@ export const RESORTS: Resort[] = [
     },
     family: {
       childcare:
-        '日影資訊中心 2 樓的托兒所「ゆ～みん」收 1–6 歲，2026/12/19–2027/3/28 營運；上午 8:30–12:00、下午 13:00–16:15，中午 12–13 時不收托、需接回。一日 ¥7,000、半日 ¥4,000、每小時 ¥2,000，約 20 名（英文頁寫 25 名）。須預約，11/16 起開放（日文公告為平日電話預約、英文頁為線上表單，兩邊說法不同，請以預約時為準）',
+        '日影資訊中心 2 樓的托兒所「ゆ～みん」收 1–6 歲，2026/12/19–2027/3/28 營運；上午 8:30–12:00、下午 13:00–16:15，中午 12–13 時不收托、需接回。一日 ¥7,000、半日 ¥4,000、每小時 ¥2,000，20 名（英文頁 12 月版已由 25 名改為 20 名，與日文公告一致）。須預約：英文頁明載只接受線上表單、不再受理 email（日文 9 月公告寫平日電話預約，請以預約時實際回覆為準）；遲接每 5 分鐘每童 ¥500',
       kidsFacilities: '托兒中心所在的日影雪道設有免費雪橇區、充氣遊具的 Kids Park',
       kidsTicket: '未就學兒（5 歲以下）免費，每位付費大人限帶 1 名，且不發實體票',
       rating: 'medium',
       source: 'https://en.nozawaski.com/the-mountain/mountain-facilities/childcare',
-      checkedAt: '2026-11-23',
+      checkedAt: '2026-12-14',
     },
     language: {
       siteLanguages: ['日文', '英文'],
@@ -555,9 +555,9 @@ export const RESORTS: Resort[] = [
       childYen: 8100,
       season: '2026-27',
       tier: 'high',
-      note: '全山共通券旺季價。一般期 ¥12,600、初滑與春季 ¥8,800、最終期 ¥6,300',
+      note: '全山共通券旺季（12/24–2/28）價，兒童為 4–12 歲、13–15 歲 ¥11,500。一般期（12/12–12/23、3/1–3/22）¥12,600／兒童 ¥7,600、初滑（11/28–12/11，不在網路販售）與春季（3/23–4/4）¥8,800／¥5,300、最終期（4/5–5/5）¥6,300／¥3,800',
       source: 'https://www.niseko.ne.jp/en/lift/',
-      checkedAt: '2026-11-16',
+      checkedAt: '2026-12-14',
     },
   },
   {
@@ -730,13 +730,13 @@ export const RESORTS: Resort[] = [
     },
     family: {
       childcare:
-        '托兒服務收滿 5 個月的嬰兒起，2026/12/1–2027/4/5 在 The Tower II 2 樓託兒櫃台（官網本季頁面未載明時段與預約期限；2026-09 查證時為 10:00–17:00、須 5 日前預約）—— 這份清單裡收托年齡門檻很低的一座',
+        '託兒室「しったん チャイルドケア トマム」收滿 5 個月的嬰兒起，2026/12/1–2027/4/5 在 The Tower II 2 樓託兒櫃台；日間 10:00–17:00、另有夜間託兒 18:00–21:00，每梯 10 名，完全預約制、須 5 日前預約（不收現場報名）。基本 2 小時 ¥7,000（延長每 30 分鐘 ¥1,750）、夜間 2 小時 ¥9,000；全日 10:00–16:00 方案 ¥20,000（午餐另計）。體溫 37.5 度以上不收托、不提供過敏餐（只做去除）—— 這份清單裡收托年齡門檻很低的一座',
       kidsFacilities:
         '兒童雪校（團體課分 4–6 歲與 7–12 歲、私人課 4 歲起；家庭頁另載「雪ッズ」建議 3 歲起）；大型室內造波泳池（住客免費，附水深 30 公分兒童池）；冬季限定的愛絲冰城（12/20–3/10）含兒童冰迷宮',
       kidsTicket: '6 歲以下纜車免費。注意 12 歲起即算大人票，沒有青少年級距',
       rating: 'high',
-      source: 'https://www.snowtomamu.jp/winter/family/',
-      checkedAt: '2026-11-23',
+      source: 'https://www.snowtomamu.jp/winter/hotel/nursery/',
+      checkedAt: '2026-12-14',
     },
     language: {
       siteLanguages: ['日文', '英文', '繁體中文', '簡體中文', '韓文'],
