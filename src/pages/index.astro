@@ -108,7 +108,18 @@ const SNOW_HOT = [...SNOW_SOURCES]
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div class="max-w-2xl">
           <p class="mb-2 text-xs font-bold tracking-[0.2em] text-accent uppercase">Snow Conditions</p>
-          <h2 class="text-2xl font-black break-words text-head sm:text-3xl">雪況查詢</h2>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 class="text-2xl font-black break-words text-head sm:text-3xl">雪況查詢</h2>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-tint1 px-3 py-1 text-xs font-bold text-accent"
+              data-snow-uses
+              data-snow-launched={SNOW_LAUNCHED}
+              hidden
+            >
+              <span aria-hidden="true">👀</span>
+              <span data-snow-uses-n />
+            </span>
+          </div>
           <p class="mt-3 text-base leading-relaxed break-words text-muted">
             出發前想知道「現在雪怎麼樣、纜車有沒有開」，最可靠的答案在雪場官方自己的頁面上。
             這裡把 <strong class="text-head">{SNOW_SOURCES.length} 座日本雪場</strong>官方公布的
@@ -164,17 +175,6 @@ const SNOW_HOT = [...SNOW_SOURCES]
                 </div>
               ))
             }
-            <div class="flex min-w-0 items-start gap-3" data-snow-uses hidden>
-              <span class="shrink-0 text-lg" aria-hidden="true">
-                👀
-              </span>
-              <div class="min-w-0">
-                <dt class="text-sm font-bold break-words text-head">
-                  已經有人查過 <span class="text-accent" data-snow-uses-n />
-                </dt>
-                <dd class="text-xs break-words text-muted">{SNOW_LAUNCHED} 上線至今的瀏覽次數</dd>
-              </div>
-            </div>
           </dl>
           <p class="mt-4 border-t border-line pt-3 text-xs leading-relaxed break-words text-muted">
             連結於 {SNOW_CHECKED} 實際打開驗證過。沒列出的雪場不代表沒公布，
@@ -322,7 +322,8 @@ const SNOW_HOT = [...SNOW_SOURCES]
    *
    * 數字來自 /api/popular 的 pages['snow-conditions']，那是每天的瀏覽次數累加，
    * 不是不重複人數 —— 這個站不放 cookie、不發訪客編號，沒有辦法分辨是不是同一個人，
-   * 所以文案一律寫「次」。讀不到或還是 0 就整列不顯示，不要先閃一個 0 出來。
+   * 所以文案寫「人次」而不是「人」：人次本來就是「有人來了幾趟」的意思，
+   * 同一個人來兩次算兩次，跟這份資料的實際含意一致，寫「人」就是謊報。讀不到或還是 0 就整列不顯示，不要先閃一個 0 出來。
    */
   (async () => {
     const row = document.querySelector<HTMLElement>('[data-snow-uses]');
@@ -333,7 +334,8 @@ const SNOW_HOT = [...SNOW_SOURCES]
       const data = await res.json();
       const n = Number(data?.pages?.['snow-conditions']) || 0;
       if (n <= 0) return;
-      slot.textContent = n.toLocaleString('zh-TW') + ' 次';
+      slot.textContent = n.toLocaleString('zh-TW') + ' 人次查詢過';
+      row.title = (row.dataset.snowLaunched ?? '') + ' 上線至今的累計查詢次數';
       row.hidden = false;
     } catch {
       /* 統計讀不到就安靜地維持原樣 */
