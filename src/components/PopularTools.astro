@@ -66,6 +66,8 @@ const { top = 5, showAt = 30, countsAt = 100, compact = false } = Astro.props;
 </aside>
 
 <script>
+  import { POPULAR_URL } from '../lib/popular';
+
   const root = document.getElementById('popular-tools');
   if (root) {
     const preview = location.hash === '#popular-preview';
@@ -73,7 +75,7 @@ const { top = 5, showAt = 30, countsAt = 100, compact = false } = Astro.props;
     const showAt = preview ? 0 : Number(root.dataset.showAt ?? '30');
     const countsAt = preview ? 0 : Number(root.dataset.countsAt ?? '100');
 
-    fetch('/api/popular')
+    fetch(POPULAR_URL)
       .then((r) => r.json())
       .then((data: { total?: number; tools?: { id: string; opens: number }[] }) => {
         const tools = data?.tools ?? [];

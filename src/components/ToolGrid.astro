@@ -11,6 +11,9 @@
  *
  * 排完之後會在這一類的第一名掛上「這類最多人用」的徽章。比較範圍只限同一類 ——
  * 受傷後才用的工具本來就不會跟行前工具一樣多次，拿全站來比的話這一區永遠不會有標記。
+ *
+ * 每張卡右下角也會填上「上線至今被打開幾人次」。那是累計開啟次數，不是不重複人數——
+ * 這個站不發訪客編號，分不出是不是同一個人，所以寫「人次」而不是「人」。
  */
 import ToolCard from './ToolCard.astro';
 import { TOOLS } from '../consts';
@@ -29,24 +32,40 @@ const tools = TOOLS.filter((t) => t.category === category);
 </div>
 
 <script>
+  import { POPULAR_URL, TOOL_USES_THRESHOLD, type PopularData } from '../lib/popular';
+
   const grids = Array.from(document.querySelectorAll<HTMLElement>('[data-tool-grid]'));
 
   if (grids.length > 0) {
     (async () => {
-      let uses = new Map<string, number>();
+      const uses = new Map<string, number>();
+      /** 純粹的開啟次數，給卡片上的文字用（排序用的 score 混了 done，不能拿來顯示） */
+      const opensOf = new Map<string, number>();
       try {
-        const res = await fetch('/api/popular');
-        const data = await res.json();
+        const res = await fetch(POPULAR_URL);
+        const data: PopularData = await res.json();
         for (const t of Array.isArray(data.tools) ? data.tools : []) {
           // opens = 工具被打開的次數，就是「使用次數」；done 只拿來打平手
           const opens = Number(t.opens) || 0;
           const done = Number(t.done) || 0;
           uses.set(String(t.id), opens * 1000 + done);
+          opensOf.set(String(t.id), opens);
         }
       } catch {
         return; // 讀不到統計就維持原本的順序
       }
       if (uses.size === 0) return;
+
+      // 先把次數填進每一張卡（跨所有分類，排序與否都要填）
+      for (const card of document.querySelectorAll<HTMLElement>('[data-tool-grid] [data-tool]')) {
+        const n = opensOf.get(card.dataset.tool ?? '') ?? 0;
+        if (n < TOOL_USES_THRESHOLD) continue;
+        const slot = card.querySelector<HTMLElement>('[data-tool-uses]');
+        if (!slot) continue;
+        slot.textContent = '👀 ' + n.toLocaleString('zh-TW') + ' 人次';
+        slot.title = '上線至今被打開的次數（同一個人用兩次算兩次）';
+        slot.hidden = false;
+      }
 
       for (const grid of grids) {
         const cards = Array.from(grid.children) as HTMLElement[];

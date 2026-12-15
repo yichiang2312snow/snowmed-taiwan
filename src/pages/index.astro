@@ -317,6 +317,8 @@ const SNOW_HOT = [...SNOW_SOURCES]
     </div>
   </section>
 <script>
+  import { POPULAR_URL } from '../lib/popular';
+
   /**
    * 首頁雪況欄位的「上線至今查過幾次」。
    *
@@ -330,7 +332,7 @@ const SNOW_HOT = [...SNOW_SOURCES]
     const slot = document.querySelector<HTMLElement>('[data-snow-uses-n]');
     if (!row || !slot) return;
     try {
-      const res = await fetch('/api/popular');
+      const res = await fetch(POPULAR_URL);
       const data = await res.json();
       const n = Number(data?.pages?.['snow-conditions']) || 0;
       if (n <= 0) return;
