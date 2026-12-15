@@ -1,6 +1,11 @@
 ---
 /**
- * 本季瀏覽人次的視覺化區塊（首頁，HERO 正下方）
+ * 本季瀏覽人次的視覺化區塊（首頁）
+ *
+ * 兩種版型：
+ * - 預設：自己佔滿一整段，有自己的背景與上下留白。
+ * - inline：只有那張卡片，交給外面排版。首頁把它放在 HERO 左欄、
+ *   「直接開始用工具」按鈕正下方，跟右邊的測驗並排，捲都不用捲就看得到。
  *
  * 數字從 /api/season 拿，所以每次打開都是最新的，不會因為沒重新建置就停在舊值。
  *
@@ -14,14 +19,34 @@
  *   再切回來就會看到永遠的 0。所以最終值一定先寫進去，動畫只在看得見時才跑。
  */
 
+interface Props {
+  /** 只輸出卡片本身，不要外層的整段背景與留白（給 HERO 裡並排用） */
+  inline?: boolean;
+}
+
+const { inline = false } = Astro.props;
+
 /** 累積到這個數字才顯示，免得剛上線時秀出個位數 */
 const THRESHOLD = 300;
+
+/** 卡片外觀：獨立成段時在內層，inline 時直接掛在最外層 */
+const CARD = 'rounded-3xl border border-line bg-panel';
+
+const outerCls = inline ? `mt-9 hidden ${CARD} p-5 sm:p-7` : 'hidden bg-surface';
+// display:contents 讓這兩層在 inline 時完全不佔版面，省得把內容複製兩份
+const padCls = inline ? 'contents' : 'mx-auto max-w-6xl px-5 py-12 sm:py-16';
+const cardCls = inline ? 'contents' : `${CARD} p-6 sm:p-9`;
+// 欄位變窄了，字級與欄寬跟著收一點
+const gridCls = inline
+  ? 'grid gap-7 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10'
+  : 'grid gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-12';
+const numCls = inline ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl';
 ---
 
-<section id="season-stats" data-threshold={THRESHOLD} class="hidden bg-surface">
-  <div class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-    <div class="rounded-3xl border border-line bg-panel p-6 sm:p-9">
-      <div class="grid gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-12">
+<section id="season-stats" data-threshold={THRESHOLD} class={outerCls}>
+  <div class={padCls}>
+    <div class={cardCls}>
+      <div class={gridCls}>
         <!-- 左：本季總數 -->
         <div class="min-w-0">
           <p class="flex items-center gap-2 text-xs font-black tracking-widest text-accent uppercase">
@@ -31,7 +56,7 @@ const THRESHOLD = 300;
           <p class="mt-3 flex items-baseline gap-2">
             <span
               data-season-views
-              class="text-5xl leading-none font-black text-head tabular-nums sm:text-6xl">0</span
+              class={`${numCls} leading-none font-black text-head tabular-nums`}>0</span
             >
             <span class="text-lg font-black text-muted">次瀏覽</span>
           </p>
