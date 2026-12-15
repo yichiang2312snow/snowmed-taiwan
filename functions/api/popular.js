@@ -3,9 +3,14 @@
  *
  * GET /api/popular
  * 回傳每個工具從網站上線到現在被打開幾次、完成幾次，由前端排序顯示。
+ * 另外回傳 PAGES 裡那幾頁的累計瀏覽次數（pages），給首頁顯示「上線至今查過幾次」。
  *
- * 資料來源是 /api/stats 已經在記的每日彙總（st:d:<日期>:tool:<工具>），
- * 純數字、不含任何個人資料。
+ * 資料來源是 /api/stats 已經在記的每日彙總（st:d:<日期>:tool:<工具>、
+ * st:d:<日期>:view:<頁面>），純數字、不含任何個人資料。
+ *
+ * ⚠ 這是「瀏覽次數」不是「人數」。這個站不放 cookie、不發訪客編號，
+ *   KV 裡沒有任何欄位能把兩次瀏覽連在一起，所以無法算出不重複人數。
+ *   文案要寫「次」，不能寫「人」。
  *
  * ── 為什麼不用 list() ──────────────────────────────────────
  * 免費方案的 KV 每天只能 list() 1,000 次。舊版每次快取沒命中就 list 60 次，
@@ -29,11 +34,18 @@ const CACHE_SECONDS = 3600;
 const ERROR_CACHE_SECONDS = 300;
 const SNAPSHOT_KEY = 'pop:snapshot';
 /** 快照格式版本。改格式時加一，舊快照會自動整個重算 */
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 /** 一次重算最多補幾天，避免極端情況（例如很久沒人造訪）一次讀太多 key */
 const MAX_CATCHUP_DAYS = 120;
 
 const SLUGS = TOOLS.map((t) => t.href.replace('/tools/', ''));
+
+/**
+ * 要一併累計瀏覽次數的頁面。label 跟 Analytics.astro 送出的一樣：
+ * 路徑去掉前後斜線、轉小寫（/snow-conditions/ → snow-conditions）。
+ * 每多一頁，每天就多讀一個 key，所以只放首頁真的會顯示的那幾頁。
+ */
+const PAGES = ['snow-conditions'];
 
 function json(data, maxAge = CACHE_SECONDS) {
   return new Response(JSON.stringify(data), {
@@ -64,12 +76,20 @@ function daysBetween(fromExclusive, toInclusive) {
 }
 
 const emptyTotals = () => Object.fromEntries(SLUGS.map((id) => [id, { opens: 0, done: 0 }]));
+const emptyPages = () => Object.fromEntries(PAGES.map((p) => [p, 0]));
 
-/** 把這幾天的數字加進 totals（會就地修改） */
-async function addDays(env, totals, days) {
+/** 把這幾天的數字加進 totals 與 pages（會就地修改） */
+async function addDays(env, totals, pages, days) {
   if (days.length === 0) return;
-  await Promise.all(
-    SLUGS.map(async (slug) => {
+  const sumKeys = async (keys) => {
+    const vals = await Promise.all(keys.map((k) => env.VIEWS.get(k)));
+    return vals.reduce((s, v) => s + (Number.parseInt(v ?? '0', 10) || 0), 0);
+  };
+  await Promise.all([
+    ...PAGES.map(async (page) => {
+      pages[page] += await sumKeys(days.map((d) => `st:d:${d}:view:${page}`));
+    }),
+    ...SLUGS.map(async (slug) => {
       const [opens, done] = await Promise.all([
         Promise.all(days.map((d) => env.VIEWS.get(`st:d:${d}:tool:${slug}`))),
         Promise.all(days.map((d) => env.VIEWS.get(`st:d:${d}:done:${slug}`))),
@@ -77,11 +97,11 @@ async function addDays(env, totals, days) {
       const sum = (arr) => arr.reduce((s, v) => s + (Number.parseInt(v ?? '0', 10) || 0), 0);
       totals[slug].opens += sum(opens);
       totals[slug].done += sum(done);
-    })
-  );
+    }),
+  ]);
 }
 
-function shape(totals, today) {
+function shape(totals, pages, today) {
   const tools = SLUGS.map((id) => ({ id, opens: totals[id].opens, done: totals[id].done }))
     .filter((t) => t.opens > 0 || t.done > 0)
     .sort((a, b) => b.opens - a.opens || b.done - a.done);
@@ -90,6 +110,8 @@ function shape(totals, today) {
     period: { from: START, to: today, allTime: true },
     total: tools.reduce((s, t) => s + t.opens, 0),
     tools,
+    // 瀏覽次數，不是人數 —— 這個站沒有任何辦法分辨是不是同一個人
+    pages: { ...pages },
     note: '網站上線至今各工具被打開的次數，純彙總資料，不含任何個人識別資訊。',
   };
 }
@@ -104,24 +126,27 @@ async function compute(env, previous) {
 
   const usable = previous?.v === SNAPSHOT_VERSION && previous.through && previous.totals;
   const totals = usable ? previous.totals : emptyTotals();
-  // 補齊缺的工具（consts 新增工具時舊快照不會有那一筆）
+  const pages = (usable ? previous.pages : null) ?? emptyPages();
+  // 補齊缺的工具與頁面（consts 或 PAGES 新增時舊快照不會有那一筆）
   for (const id of SLUGS) totals[id] ??= { opens: 0, done: 0 };
+  for (const p of PAGES) pages[p] ??= 0;
 
   // 第一次算：從上線那天的前一天開始補；之後：從已累計的隔天補到昨天
   const from = usable ? previous.through : shiftDay(START, -1);
   const days = daysBetween(from, yesterday);
-  await addDays(env, totals, days);
+  await addDays(env, totals, pages, days);
   // 只能宣稱累計到「真的加進去的最後一天」—— 被 MAX_CATCHUP_DAYS 截斷時，
   // 剩下的日子留給下一次重算補，不然會整段被跳過。
   const through = days.length > 0 ? days[days.length - 1] : from;
 
   // 今天單獨算，不寫進累計
   const live = structuredClone(totals);
-  await addDays(env, live, [today]);
+  const livePages = { ...pages };
+  await addDays(env, live, livePages, [today]);
 
   return {
-    data: shape(live, today),
-    snapshot: { v: SNAPSHOT_VERSION, at: Date.now(), through, totals },
+    data: shape(live, livePages, today),
+    snapshot: { v: SNAPSHOT_VERSION, at: Date.now(), through, totals, pages },
   };
 }
 
@@ -133,7 +158,7 @@ function shiftDay(day, delta) {
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {
-  if (!env.VIEWS) return json({ tools: [], total: 0 }, ERROR_CACHE_SECONDS);
+  if (!env.VIEWS) return json({ tools: [], total: 0, pages: {} }, ERROR_CACHE_SECONDS);
 
   const cache = caches.default;
   // 版本號放進快取鍵：改了回應格式之後，各機房的舊快取會立刻失效，
@@ -159,7 +184,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     }
   } catch {
     /* KV 額度用完或暫時故障：有舊資料就用舊的，沒有就回空清單（前端會安靜地不顯示） */
-    res = json(snapshot?.data ?? { tools: [], total: 0 }, ERROR_CACHE_SECONDS);
+    res = json(snapshot?.data ?? { tools: [], total: 0, pages: {} }, ERROR_CACHE_SECONDS);
   }
 
   waitUntil(cache.put(cacheKey, res.clone()));

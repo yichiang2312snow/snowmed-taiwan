@@ -12,6 +12,12 @@ import PopularTools from '../components/PopularTools.astro';
 import { QUIZ_QUESTIONS } from '../data/quizQuestions';
 import { SNOW_SOURCES, SNOW_CHECKED } from '../data/snowConditions';
 
+/**
+ * 雪況查詢上線的日子（commit b686d08「新增雪況查詢」，2026-12-06）。
+ * 右欄顯示「上線至今查過幾次」時要標出是從哪天算起的。
+ */
+const SNOW_LAUNCHED = '2026-12-06';
+
 const SNOW_WITH = {
   snow: SNOW_SOURCES.filter((r) => r.snow).length,
   lift: SNOW_SOURCES.filter((r) => r.lift).length,
@@ -158,6 +164,17 @@ const SNOW_HOT = [...SNOW_SOURCES]
                 </div>
               ))
             }
+            <div class="flex min-w-0 items-start gap-3" data-snow-uses hidden>
+              <span class="shrink-0 text-lg" aria-hidden="true">
+                👀
+              </span>
+              <div class="min-w-0">
+                <dt class="text-sm font-bold break-words text-head">
+                  已經有人查過 <span class="text-accent" data-snow-uses-n />
+                </dt>
+                <dd class="text-xs break-words text-muted">{SNOW_LAUNCHED} 上線至今的瀏覽次數</dd>
+              </div>
+            </div>
           </dl>
           <p class="mt-4 border-t border-line pt-3 text-xs leading-relaxed break-words text-muted">
             連結於 {SNOW_CHECKED} 實際打開驗證過。沒列出的雪場不代表沒公布，
@@ -299,4 +316,28 @@ const SNOW_HOT = [...SNOW_SOURCES]
       </div>
     </div>
   </section>
+<script>
+  /**
+   * 首頁雪況欄位的「上線至今查過幾次」。
+   *
+   * 數字來自 /api/popular 的 pages['snow-conditions']，那是每天的瀏覽次數累加，
+   * 不是不重複人數 —— 這個站不放 cookie、不發訪客編號，沒有辦法分辨是不是同一個人，
+   * 所以文案一律寫「次」。讀不到或還是 0 就整列不顯示，不要先閃一個 0 出來。
+   */
+  (async () => {
+    const row = document.querySelector<HTMLElement>('[data-snow-uses]');
+    const slot = document.querySelector<HTMLElement>('[data-snow-uses-n]');
+    if (!row || !slot) return;
+    try {
+      const res = await fetch('/api/popular');
+      const data = await res.json();
+      const n = Number(data?.pages?.['snow-conditions']) || 0;
+      if (n <= 0) return;
+      slot.textContent = n.toLocaleString('zh-TW') + ' 次';
+      row.hidden = false;
+    } catch {
+      /* 統計讀不到就安靜地維持原樣 */
+    }
+  })();
+</script>
 </BaseLayout>
