@@ -31,6 +31,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JP_TO_TW } from '../src/lib/han.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src', 'data', 'resortNames.ts');
@@ -59,6 +60,28 @@ console.log(`要查 ${targets.length} 座，其中有日文維基條目的 ${tar
 
 /* ── 2. 查 Wikidata ── */
 const chunk = (a, n) => (a.length ? [a.slice(0, n), ...chunk(a.slice(n), n)] : []);
+
+/**
+ * 連線偶爾會斷（--all 要查 300 多座，跑一次十幾批，中途斷掉整份就白跑了）。
+ * 重試三次、間隔遞增；三次都失敗才讓它拋出來。
+ */
+async function getJson(url, tries = 3) {
+  let last;
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'user-agent': UA } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) {
+      last = e;
+      if (i < tries) {
+        process.stderr.write('  連線失敗（' + (e.message ?? e) + '），' + i * 3 + ' 秒後重試\n');
+        await new Promise((r) => setTimeout(r, i * 3000));
+      }
+    }
+  }
+  throw last;
+}
 const wd = new Map();
 for (const batch of chunk(targets.filter((t) => t.wiki), 40)) {
   const u = new URL('https://www.wikidata.org/w/api.php');
@@ -69,7 +92,7 @@ for (const batch of chunk(targets.filter((t) => t.wiki), 40)) {
   u.searchParams.set('languages', 'en|zh|zh-tw|zh-hant|zh-hk');
   u.searchParams.set('sitefilter', 'jawiki|enwiki');
   u.searchParams.set('format', 'json');
-  const j = await (await fetch(u, { headers: { 'user-agent': UA } })).json();
+  const j = await getJson(u);
   for (const e of Object.values(j.entities ?? {})) {
     const ja = e.sitelinks?.jawiki?.title;
     const row = batch.find((b) => b.wiki === ja);
@@ -123,13 +146,11 @@ const ZH_USER = {
   'hokkaido-niseko-grand-hirafu': '二世谷東急Grand HIRAFU',
   'hokkaido-niseko-hanazono': '二世谷HANAZONO度假村',
 };
-/** 日文新字體 → 台灣用字 */
-const CHAR = {
-  沢:'澤', 滝:'瀧', 温:'溫', 黒:'黑', 国:'國', 広:'廣', 塩:'鹽', 竜:'龍', 乗:'乘',
-  発:'發', 蔵:'藏', 氷:'冰', 曽:'曾', 歳:'歲', 学:'學', 駅:'驛', 豊:'豐',
-  奥:'奧', 焼:'燒', 万:'萬', 両:'兩', 観:'觀', 戸:'戶', 隠:'隱', 営:'營',
-  会:'會', 郷:'鄉', 騨:'驒', 芸:'藝', 畳:'疊',
-};
+/**
+ * 日文新字體 → 台灣用字。對照表放在 src/lib/han.ts，跟網站搜尋時的字形摺疊共用同一份 ——
+ * 兩邊各留一份遲早會走掉，然後就變成「產生的名字是藏王，搜尋卻摺不過去」。
+ */
+const CHAR = JP_TO_TW;
 /** 通用詞（長的排前面先換） */
 const WORD = [
   ['スキーリゾート','滑雪度假村'], ['スノーリゾート','滑雪度假村'], ['スノーパーク','滑雪公園'],

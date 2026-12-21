@@ -17,6 +17,9 @@ import {
   DIRECTORY_RETRIEVED,
   type DirectoryResort,
 } from '../../data/japanResortDirectory';
+import { resortName } from '../../data/resortNames';
+import { aliasesFor } from '../../data/resortSearchAliases';
+import { toRomaji, normalize, compact } from '../../lib/kana';
 import {
   PREFECTURE_SHAPES,
   MAP_VIEWBOX,
@@ -49,6 +52,29 @@ const mapRegions = REGION_ORDER.filter((g) => PREFECTURE_SHAPES.some((s) => s.re
 const WITH_STATS = JAPAN_RESORT_DIRECTORY.filter(
   (r) => r.vertical != null || r.courses != null || r.lifts != null
 ).length;
+
+/**
+ * 索引每一列要顯示什麼名字、以及拿什麼字串給搜尋比對。
+ *
+ * 大字挑「中文 → 英文 → 日文」第一個查得到的，小字補上沒用到的那幾個（日文一定會列）——
+ * 點出去看的是日文官網，到了那一頁要能認出是同一座。
+ *
+ * 搜尋字串把各種寫法全部塞進去：日文原名、假名轉成的羅馬拼音、英文名、中文名、
+ * 通行別名，再加都道府県與地方。所以「ニセコ」「にせこ」「niseko」「二世谷」
+ * 「北海道」都找得到。漢字沒有字典轉不出音，那部分靠英文名（本來就是官方羅馬拼音）補；
+ * normalize() 還會把日文新字體摺成台灣用字，所以打「藏王」也能命中「蔵王」。
+ */
+const dirRow = (r: DirectoryResort) => {
+  const n = resortName(r.id);
+  const zh = n?.zh ?? null;
+  const en = n?.en ?? null;
+  const main = zh ?? en ?? r.name;
+  const alt = [r.name, en].filter((x) => x && x !== main).join('　／　');
+  const hay = [r.name, toRomaji(r.name), en, zh, ...aliasesFor(r.name), r.prefecture, r.region]
+    .filter(Boolean)
+    .join(' ');
+  return { main, alt, text: normalize(hay), compactText: compact(hay) };
+};
 
 /** 索引每一列第二行的規模摘要。全部查無就回空字串，那一行不顯示 */
 const statLine = (r: DirectoryResort) => {
@@ -644,7 +670,7 @@ const FAQ = [
       <input
         id="dir-q"
         type="search"
-        placeholder="輸入雪場名稱（日文最準，例如「白馬」「ニセコ」「蔵王」）或都道府県"
+        placeholder="打雪場名稱就好：二世谷／ニセコ／niseko 都查得到，也可以打都道府県"
         class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
       />
       <select
@@ -676,10 +702,12 @@ const FAQ = [
       {
         JAPAN_RESORT_DIRECTORY.map((r) => {
           const cardId = directoryCardId(r.name);
+          const row = dirRow(r);
           return (
             <li
               class="dir-row min-w-0 px-4 py-2.5 text-sm"
-              data-text={`${r.name} ${r.prefecture} ${r.region}`.toLowerCase()}
+              data-text={row.text}
+              data-compact={row.compactText}
               data-region={r.region}
               data-vertical={r.vertical ?? ''}
               data-courses={r.courses ?? ''}
@@ -688,7 +716,7 @@ const FAQ = [
               data-gradient={r.maxGradient ?? ''}
             >
               <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="min-w-0 flex-1 font-bold break-words text-head">{r.name}</span>
+                <span class="min-w-0 flex-1 font-bold break-words text-head">{row.main}</span>
                 <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
                 {cardId && CARDED.has(cardId) && (
                   <a href="#jr-list" class="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200 light:text-emerald-800">
@@ -728,8 +756,12 @@ const FAQ = [
                   </a>
                 )}
               </div>
-              {statLine(r) && (
-                <p class="mt-0.5 text-xs break-words text-muted">{statLine(r)}</p>
+              {(row.alt || statLine(r)) && (
+                <p class="mt-0.5 text-xs break-words text-muted">
+                  {row.alt}
+                  {row.alt && statLine(r) && <span class="px-1.5 text-line">|</span>}
+                  {statLine(r)}
+                </p>
               )}
             </li>
           );
@@ -737,7 +769,7 @@ const FAQ = [
       }
     </ul>
     <p id="dir-empty" class="mt-3 rounded-xl bg-tint1 px-4 py-3 text-sm text-muted" hidden>
-      找不到。試試日文名稱或只打都道府県（例如「長野」）。
+      找不到。中文、日文、英文、羅馬拼音都可以，也可以只打都道府県（例如「長野」）。
     </p>
     <p class="mt-3 text-[11px] leading-relaxed break-words text-muted">
       索引名單來源：日文維基百科「日本のスキー場一覧」（CC BY-SA 4.0，取得日期 2026-09-15，{DIRECTORY_RETRIEVED} 重新比對過一次），已排除標示為廃止・休止的雪場。
@@ -914,6 +946,8 @@ const FAQ = [
 </ToolLayout>
 
 <script>
+  import { normalize, compact } from '../../lib/kana';
+
   const form = document.getElementById('jr-form') as HTMLFormElement | null;
   const list = document.getElementById('jr-list');
   const heading = document.getElementById('jr-heading');
@@ -994,13 +1028,20 @@ const FAQ = [
   };
 
   const filterDir = () => {
-    const t = (dq?.value ?? '').trim().toLowerCase();
+    const rawQ = (dq?.value ?? '').trim();
+    // 查詢字串要跟 data-text 跑過同一套正規化，兩邊才對得上
+    const t = normalize(rawQ);
+    const tc = compact(rawQ);
     const g = dregion?.value ?? '';
     const sortBy = SORT_KEYS[dsort?.value ?? ''] ?? '';
     let n = 0;
     let withNumber = 0;
     for (const row of drows) {
-      const ok = (!g || row.dataset.region === g) && (!t || (row.dataset.text ?? '').includes(t));
+      const hit =
+        !t ||
+        (row.dataset.text ?? '').includes(t) ||
+        (tc !== '' && (row.dataset.compact ?? '').includes(tc));
+      const ok = (!g || row.dataset.region === g) && hit;
       row.hidden = !ok;
       if (ok) {
         n++;
