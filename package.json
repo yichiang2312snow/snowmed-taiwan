@@ -10,7 +10,8 @@
     "check:snow": "node scripts/check-snow-sources.mjs",
     "deploy": "astro build && wrangler deploy",
     "build:map": "node scripts/build-japan-map.mjs",
-    "build:coords": "node scripts/fetch-resort-coords.mjs"
+    "build:coords": "node scripts/fetch-resort-coords.mjs",
+    "build:depth": "node scripts/find-snow-depth-sources.mjs --write"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

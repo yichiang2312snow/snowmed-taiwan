@@ -2,9 +2,11 @@
 /**
  * 雪況查詢：把各雪場「官方自己公布」的雪況、纜車運行狀況與即時影像集中成一個入口。
  *
- * 刻意不做的事：不抓別人的積雪數字存成自己的一份。
- * 這是靜態網站，存下來的數字永遠是舊的，而雪況看舊的比沒看更危險；
- * 那些數字也是各雪場自己量、自己公布的。所以這一頁只負責「把你送到官方那一頁」。
+ * 刻意不做的事：不把積雪數字存成自己的一份。
+ * 這是靜態網站，存下來的數字永遠是舊的，而雪況看舊的比沒看更危險。
+ * 積雪深度改成在瀏覽器端打 /api/snow-depth，由那支 Function 當下去雪場官網讀 ——
+ * 判讀規則全部在 functions/api/_snowDepth.js，讀不到就留白，不推估也不拿別座的數字頂替。
+ * 其餘的雪質、纜車、即時影像一律只負責「把你送到官方那一頁」。
  *
  * 跟一般雪況網站不一樣的地方，也是這個站該有的角度：
  * 查得到巡邏隊電話的雪場，會直接把號碼顯示在旁邊 ——
@@ -108,8 +110,9 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
     <div class="mx-auto max-w-4xl px-5 py-10 sm:py-14">
       <p class="text-base leading-relaxed break-words text-body">
         出發前想知道「現在雪怎麼樣、纜車有沒有開」，最可靠的答案永遠在
-        <strong class="text-head">雪場官方自己的頁面</strong>上。這一頁不轉述、不存一份自己的數字
-        —— 只把 {SNOW_SOURCES.length} 座雪場官方公布的頁面找出來、驗證過，讓你一鍵點過去看最新的。
+        <strong class="text-head">雪場官方自己的頁面</strong>上。這一頁把 {SNOW_SOURCES.length}
+        座雪場官方公布的頁面找出來、驗證過，讓你一鍵點過去看最新的；其中有固定公布今日積雪深度的那幾座，
+        會在你打開這一頁的當下去讀回來印在名字旁邊，並且<strong class="text-head">由深到淺排在最前面</strong>。
       </p>
 
       <div class="mt-5 grid gap-3 sm:grid-cols-4">
@@ -131,9 +134,14 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
 
       <div class="mt-5 rounded-2xl border-l-4 border-accent bg-tint1 p-5">
         <p class="text-sm leading-relaxed break-words text-head">
-          <strong>為什麼不直接把積雪數字抄過來？</strong>
-          這個網站是靜態的，抄過來的數字從建置那一刻就開始過期。雪況看到舊的，
-          比沒看到更危險 —— 你會以為自己知道了。所以這裡只做「帶你到官方那一頁」這件事。
+          <strong>積雪數字是你打開這一頁的當下才去讀的。</strong>
+          不是建置時抄一份存起來 —— 那種數字從部署那一刻就開始過期，
+          雪況看到舊的比沒看到更危險，你會以為自己知道了。
+          每個數字旁邊都標著雪場官網自己寫的更新時間，點名字就能到那一頁核對。
+        </p>
+        <p class="mt-2 text-xs leading-relaxed break-words text-muted">
+          只有部分雪場會在固定頁面上公布今天的積雪深度，所以多數雪場這裡不會有數字 ——
+          查不到就留白，不自己推估。超過 36 小時沒更新的也一律不顯示。
         </p>
       </div>
 
@@ -192,8 +200,14 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
               data-patrol={r.patrolPhone ? '1' : ''}
             >
               <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="min-w-0 flex-1 font-bold break-words text-head">{r.nameMain}</span>
-                <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
+                <span class="min-w-0 font-bold break-words text-head">{r.nameMain}</span>
+                {/* 積雪深度由 /api/snow-depth 在瀏覽器端填入；讀不到就整個不顯示 */}
+                <span
+                  class="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold tabular-nums text-accent"
+                  data-depth
+                  hidden
+                />
+                <span class="ml-auto shrink-0 text-xs text-muted">{r.prefecture}</span>
               </div>
 
               {r.nameSub && <p class="mt-0.5 text-xs break-words text-muted">{r.nameSub}</p>}
@@ -375,4 +389,69 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
   q?.addEventListener('input', apply);
   region?.addEventListener('change', apply);
   has?.addEventListener('change', apply);
+
+  /* ── 積雪深度：打開頁面時才去雪場官網讀，讀得到的印在名字旁邊並排到前面 ──
+   *
+   * 刻意在瀏覽器端做，不在建置時做：靜態網站建置時抓到的數字從部署那一刻就過期，
+   * 而雪況看舊的比沒看更危險。讀不到的雪場就留白 —— 不推估、不拿別座的數字頂替。
+   */
+  const list = document.getElementById('sc-list');
+
+  /** 把「2026-12-22T03:47:00.000Z」寫成雪場當地的「12/22 12:47」（日本時間） */
+  const jstStamp = (iso: string) => {
+    const d = new Date(iso);
+    if (!isFinite(d.getTime())) return null;
+    const j = new Date(d.getTime() + 9 * 3600e3);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${j.getUTCMonth() + 1}/${j.getUTCDate()} ${p(j.getUTCHours())}:${p(j.getUTCMinutes())}`;
+  };
+
+  /** 有數字的排前面（深到淺），其餘維持原本的順序（纜車數由多到少） */
+  const sortByDepth = () => {
+    if (!list) return;
+    const original = new Map(rows.map((r, i) => [r, i]));
+    const cmOf = (r: HTMLElement) => (r.dataset.cm === undefined ? null : Number(r.dataset.cm));
+    const sorted = [...rows].sort((a, b) => {
+      const ca = cmOf(a);
+      const cb = cmOf(b);
+      if (ca !== null && cb !== null) return cb - ca || original.get(a)! - original.get(b)!;
+      if (ca !== null) return -1;
+      if (cb !== null) return 1;
+      return original.get(a)! - original.get(b)!;
+    });
+    const frag = document.createDocumentFragment();
+    for (const r of sorted) frag.appendChild(r);
+    list.appendChild(frag);
+    // 從地圖或分享連結帶著 #雪場id 進來的話，搬完位置要重新捲回那一列
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target && rows.includes(target)) target.scrollIntoView({ block: 'center' });
+  };
+
+  type Depth = { cm?: number; spot?: string | null; at?: string };
+
+  fetch('/api/snow-depth?v=1')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data: { depths?: Record<string, Depth> } | null) => {
+      const depths = data?.depths;
+      if (!depths) return;
+      let any = false;
+      for (const row of rows) {
+        const d = depths[row.id];
+        if (!d || typeof d.cm !== 'number') continue;
+        const slot = row.querySelector<HTMLElement>('[data-depth]');
+        if (!slot) continue;
+        slot.textContent = `積雪 ${d.cm} cm${d.spot ? `（${d.spot}）` : ''}`;
+        const when = d.at ? jstStamp(d.at) : null;
+        slot.title = when
+          ? `雪場官網 ${when}（日本時間）公布的數字。點雪況連結可以到那一頁核對。`
+          : '雪場官網公布的數字。點雪況連結可以到那一頁核對。';
+        slot.hidden = false;
+        row.dataset.cm = String(d.cm);
+        any = true;
+      }
+      if (any) sortByDepth();
+    })
+    .catch(() => {
+      /* 讀不到就維持原樣：沒有數字好過有錯的數字 */
+    });
 </script>
