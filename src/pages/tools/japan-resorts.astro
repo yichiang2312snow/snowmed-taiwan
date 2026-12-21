@@ -147,7 +147,7 @@ const FAQ = [
   },
   {
     q: '這裡只有 10 個雪場，我要去的不在裡面怎麼辦？',
-    a: '本頁最下方有全日本 482 座營業中雪場的索引（可依地區與關鍵字搜尋，附官網連結），但只有 10 座做過完整的安全面查證（巡邏隊與醫院、交通、帶小孩、語言、公園設施）。不在完整清單裡的雪場，出發前請自己確認最近的醫療機構，並在買雪票時問到巡邏隊電話；也歡迎到許願區告訴我，我會優先查證。',
+    a: '本頁最上面有全日本 482 座營業中雪場的索引（可依地區與關鍵字搜尋，附官網連結），但只有 10 座做過完整的安全面查證（巡邏隊與醫院、交通、帶小孩、語言、公園設施）。不在完整清單裡的雪場，出發前請自己確認最近的醫療機構，並在買雪票時問到巡邏隊電話；也歡迎到許願區告訴我，我會優先查證。',
   },
   {
     q: '雪場的黑線、紅線、綠線比率是什麼意思？',
@@ -165,43 +165,220 @@ const FAQ = [
   seoTitle="從醫師角度選日本雪場：交通、受傷去哪、帶小孩、公園設施｜10 座完整查證＋482 座索引"
   emoji="🗾"
   time="約 2 分鐘"
-  summary="這不是雪場百科，是從醫師的角度幫你挑「比較安全」的雪場：交通方不方便（受傷後送也走同一條路）、受傷了要去哪、能不能帶小孩、有沒有中文服務，以及雪場有沒有公園設施（跳台、rail 這類受傷風險較高的地形）。10 座台灣人最常去的雪場每一筆都回到官方資料查證並標明日期，每週檢查一次；頁尾另附全日本 482 座營業中雪場的索引。"
-  description="從醫師角度選日本雪場：交通與受傷後送、巡邏隊與最近醫院、帶小孩、中文服務、有沒有公園設施（跳台、rail）、ski-in ski-out 住宿、難易度比率與票價。10 座台灣人常去的雪場每筆附官方出處與查證日期並每週更新，另附全日本 482 座營業中雪場索引。"
+  summary="這不是雪場百科，是從醫師的角度幫你挑「比較安全」的雪場：交通方不方便（受傷後送也走同一條路）、受傷了要去哪、能不能帶小孩、有沒有中文服務，以及雪場有沒有公園設施（跳台、rail 這類受傷風險較高的地形）。10 座台灣人最常去的雪場每一筆都回到官方資料查證並標明日期，每週檢查一次；頁首另附全日本 482 座營業中雪場的索引，可直接打名稱搜尋。"
+  description="從醫師角度選日本雪場：交通與受傷後送、巡邏隊與最近醫院、帶小孩、中文服務、有沒有公園設施（跳台、rail）、ski-in ski-out 住宿、難易度比率與票價。10 座台灣人常去的雪場每筆附官方出處與查證日期並每週更新，另附全日本 482 座營業中雪場索引，可直接打中文、日文、英文或羅馬拼音搜尋。"
 >
-  <!-- 跟其他雪場指南的差別：先講清楚我們在意什麼 -->
-  <div class="mb-4 rounded-2xl border-l-4 border-accent bg-tint1 p-5">
-    <p class="text-sm leading-relaxed break-words text-head">
-      <strong>這是醫師選雪場會看的五件事。</strong>
-      一般的雪場攻略比的是雪質、票價和景色；這裡比的是<strong>萬一出事，你會不會比較安全</strong>——
-      因為受傷之後，交通、醫院、語言、同行的小孩，每一項都會變成真正的問題。
+  <!-- 全日本雪場索引 -->
+  <section id="directory" class="mb-10 min-w-0 scroll-mt-20 rounded-2xl border border-line bg-surface p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 class="text-xl font-black break-words text-head">全日本雪場索引：{JAPAN_RESORT_DIRECTORY.length} 座營業中的雪場</h2>
+      <p class="text-xs text-muted">先打名字找到你要去的那一座；完整查證過的 10 座在下面</p>
+    </div>
+    <p class="mt-3 text-sm leading-relaxed break-words text-muted">
+      日本實際上有幾百座雪場，這份索引把<strong class="text-head">目前營業中的都列出來</strong>（含很多地方性的小雪場），
+      打中文、日文、英文或羅馬拼音都查得到（二世谷／ニセコ／niseko）。
+      其中 {WITH_STATS} 座另外附上<strong class="text-head">標高差、雪道數、纜車數、最大傾斜、最長滑走距離</strong>，可以直接排序比較規模，
+      並附官網、地圖與維基條目連結，讓你自己去查巡邏隊電話與最近的醫院。有完整卡片的會標「已查證」。
     </p>
-  </div>
-  <div class="mb-8 grid gap-3 sm:grid-cols-2">
-    {
-      [
-        ['🚌', '交通方不方便', '從機場或東京出發要多久、要不要轉車 —— 受傷後送也走同一條路，越偏遠的雪場離醫院越遠。'],
-        ['🚑', '受傷了去哪', '每座雪場連到查證過的巡邏隊電話與當地醫院、診所，知道巡邏隊之後的下一步。'],
-        ['👶', '帶小孩行不行', '托兒收托的年齡下限、兒童雪校、兒童票，不是一個「親子友善」標籤。'],
-        ['🏂', '有沒有公園設施', '跳台、rail、half-pipe 的受傷風險比一般雪道高。想練花式的人需要它，帶小孩的家庭可能想避開它。'],
-        ['🈶', '聽不聽得懂', '官網有沒有繁體中文、官方有沒有掛牌的中文教練，只採信官方頁面。'],
-      ].map(([emoji, title, body]) => (
-        <div class="flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-          <span class="text-2xl leading-none" aria-hidden="true">
-            {emoji}
-          </span>
-          <div class="min-w-0">
-            <p class="text-sm font-black break-words text-head">{title}</p>
-            <p class="mt-1 text-xs leading-relaxed break-words text-muted">{body}</p>
-          </div>
+
+    <!-- 區域地圖：點一區就只看那一區的雪場 -->
+    <div
+      id="jp-mapwrap"
+      class="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-start"
+    >
+      <div class="relative mx-auto w-full max-w-[13rem] sm:mx-0">
+        <svg
+          id="jp-map"
+          viewBox={MAP_VIEWBOX}
+          role="img"
+          aria-label={`日本雪場分布地圖。各地方的雪場數：${mapRegions
+            .map((g) => `${g} ${regionCount.get(g) ?? 0} 座`)
+            .join('、')}。`}
+          class="block w-full"
+        >
+          {
+            mapRegions.map((g) => (
+              <g class="jp-region" data-region={g}>
+                {PREFECTURE_SHAPES.filter((s) => s.region === g).map((s) => (
+                  <path
+                    class="jp-pref"
+                    d={s.d}
+                    data-pref={s.pref}
+                    data-region={g}
+                    data-count={prefCount.get(s.pref) ?? 0}
+                    style={`fill:var(--jp${bucketOf(prefCount.get(s.pref) ?? 0)})`}
+                  />
+                ))}
+              </g>
+            ))
+          }
+        </svg>
+        <div
+          id="jp-tip"
+          hidden
+          class="pointer-events-none absolute top-0 left-0 z-20 -translate-x-1/2 -translate-y-[130%] rounded-lg border border-linestrong bg-panel px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-head shadow-lg"
+        >
         </div>
-      ))
-    }
-  </div>
-  <p class="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-    <span class="rounded-full bg-tint2 px-2.5 py-1 font-bold text-head">每週更新</span>
-    <span>上次查證：{LAST_CHECKED}</span>
-    <a href="#updates" class="underline underline-offset-2 hover:text-head">看最近更新了什麼 ↓</a>
-  </p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="text-sm leading-relaxed break-words text-muted">
+          滑鼠移到地圖上會顯示那個縣有幾座雪場，<strong class="text-head">點一下就只看那一區</strong>；
+          再點一次、或點「全部地區」就回到全部。顏色越亮代表那個縣的雪場越多。
+        </p>
+
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          <button type="button" class="jp-btn" data-region="" aria-pressed="true">
+            全部地區
+            <span class="jp-n">{JAPAN_RESORT_DIRECTORY.length}</span>
+          </button>
+          {
+            mapRegions.map((g) => (
+              <button type="button" class="jp-btn" data-region={g} aria-pressed="false">
+                {g}
+                <span class="jp-n">{regionCount.get(g) ?? 0}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted">
+          <span>每個縣的雪場數</span>
+          {
+            MAP_SCALE.map((s, i) => (
+              <span class="inline-flex items-center gap-1">
+                <span class="jp-key" style={`background:var(--jp${i})`} />
+                {s.label}
+              </span>
+            ))
+          }
+        </div>
+
+        <p class="mt-3 text-[11px] leading-relaxed break-words text-muted">
+          地圖是示意圖：界線取自<a
+            href={MAP_SOURCE.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-muted underline hover:text-accent">{MAP_SOURCE.label}</a
+          >並經過簡化，沒有雪場的沖縄県與面積過小的離島沒有畫出來，請不要拿它判斷行政區邊界。
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+      <label class="sr-only" for="dir-q">搜尋雪場</label>
+      <input
+        id="dir-q"
+        type="search"
+        placeholder="打雪場名稱就好：二世谷／ニセコ／niseko 都查得到，也可以打都道府県"
+        class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
+      />
+      <select
+        id="dir-region"
+        class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
+        aria-label="依地區篩選"
+      >
+        <option value="">全部地區</option>
+        {DIRECTORY_REGIONS.map((g) => (
+          <option value={g}>{g}（{JAPAN_RESORT_DIRECTORY.filter((r) => r.region === g).length}）</option>
+        ))}
+      </select>
+      <select
+        id="dir-sort"
+        class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
+        aria-label="排序方式"
+      >
+        <option value="">依地區排列</option>
+        <option value="vertical">標高差最大</option>
+        <option value="courses">雪道數最多</option>
+        <option value="lifts">纜車數最多</option>
+        <option value="longest">最長滑走距離</option>
+        <option value="gradient">最大傾斜最陡</option>
+      </select>
+    </div>
+    <p id="dir-count" class="mt-3 text-xs text-muted">顯示 {JAPAN_RESORT_DIRECTORY.length} 座</p>
+
+    <ul id="dir-list" class="mt-3 max-h-[28rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
+      {
+        JAPAN_RESORT_DIRECTORY.map((r) => {
+          const cardId = directoryCardId(r.name);
+          const row = dirRow(r);
+          return (
+            <li
+              class="dir-row min-w-0 px-4 py-2.5 text-sm"
+              data-text={row.text}
+              data-compact={row.compactText}
+              data-region={r.region}
+              data-vertical={r.vertical ?? ''}
+              data-courses={r.courses ?? ''}
+              data-lifts={r.lifts ?? ''}
+              data-longest={r.longestRun ?? ''}
+              data-gradient={r.maxGradient ?? ''}
+            >
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="min-w-0 flex-1 font-bold break-words text-head">{row.main}</span>
+                <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
+                {cardId && CARDED.has(cardId) && (
+                  <a href="#jr-list" class="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200 light:text-emerald-800">
+                    已查證 ↑
+                  </a>
+                )}
+                {r.officialUrl ? (
+                  <a
+                    href={r.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 text-xs font-bold text-accent hover:underline"
+                  >
+                    官網 ↗
+                  </a>
+                ) : (
+                  <span class="shrink-0 text-xs text-muted">官網待查</span>
+                )}
+                {r.lat != null && r.lon != null && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 text-xs text-muted hover:text-accent hover:underline"
+                  >
+                    地圖 ↗
+                  </a>
+                )}
+                {r.wiki && (
+                  <a
+                    href={`https://ja.wikipedia.org/wiki/${encodeURIComponent(r.wiki)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 text-xs text-muted hover:text-accent hover:underline"
+                  >
+                    維基 ↗
+                  </a>
+                )}
+              </div>
+              {(row.alt || statLine(r)) && (
+                <p class="mt-0.5 text-xs break-words text-muted">
+                  {row.alt}
+                  {row.alt && statLine(r) && <span class="px-1.5 text-line">|</span>}
+                  {statLine(r)}
+                </p>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+    <p id="dir-empty" class="mt-3 rounded-xl bg-tint1 px-4 py-3 text-sm text-muted" hidden>
+      找不到。中文、日文、英文、羅馬拼音都可以，也可以只打都道府県（例如「長野」）。
+    </p>
+    <p class="mt-3 text-[11px] leading-relaxed break-words text-muted">
+      索引名單來源：日文維基百科「日本のスキー場一覧」（CC BY-SA 4.0，取得日期 2026-09-15，{DIRECTORY_RETRIEVED} 重新比對過一次），已排除標示為廃止・休止的雪場。
+      標高差、雪道數、纜車數、最大傾斜、最長滑走距離與座標取自各雪場的維基條目資訊框（{DIRECTORY_RETRIEVED} 取得）；官網連結取自 Wikidata「公式ウェブサイト」欄位與條目資訊框，沒有的就寫「官網待查」而不猜。
+      <strong class="text-head">這些數字跟上面 10 張卡片不同等級</strong> ——
+      卡片上的每個數字都回雪場官網查證過並標了查證日期，索引這裡沒有：維基的資訊框不一定標出處，也可能過期。
+      它能幫你快速比較規模，但要實際規劃行程，請點進該雪場的官網或維基條目自己核對。索引只保證「這座雪場存在且營業中」，不代表本站查證過它的安全資訊。
+    </p>
+  </section>
 
   <form id="jr-form" class="space-y-6">
     <fieldset class="min-w-0 rounded-2xl border border-line bg-surface p-5">
@@ -290,6 +467,41 @@ const FAQ = [
       看適合我的雪場
     </button>
   </form>
+  <!-- 跟其他雪場指南的差別：先講清楚我們在意什麼 -->
+  <div class="mt-12 mb-4 rounded-2xl border-l-4 border-accent bg-tint1 p-5">
+    <p class="text-sm leading-relaxed break-words text-head">
+      <strong>這是醫師選雪場會看的五件事。</strong>
+      一般的雪場攻略比的是雪質、票價和景色；這裡比的是<strong>萬一出事，你會不會比較安全</strong>——
+      因為受傷之後，交通、醫院、語言、同行的小孩，每一項都會變成真正的問題。
+    </p>
+  </div>
+  <div class="mb-8 grid gap-3 sm:grid-cols-2">
+    {
+      [
+        ['🚌', '交通方不方便', '從機場或東京出發要多久、要不要轉車 —— 受傷後送也走同一條路，越偏遠的雪場離醫院越遠。'],
+        ['🚑', '受傷了去哪', '每座雪場連到查證過的巡邏隊電話與當地醫院、診所，知道巡邏隊之後的下一步。'],
+        ['👶', '帶小孩行不行', '托兒收托的年齡下限、兒童雪校、兒童票，不是一個「親子友善」標籤。'],
+        ['🏂', '有沒有公園設施', '跳台、rail、half-pipe 的受傷風險比一般雪道高。想練花式的人需要它，帶小孩的家庭可能想避開它。'],
+        ['🈶', '聽不聽得懂', '官網有沒有繁體中文、官方有沒有掛牌的中文教練，只採信官方頁面。'],
+      ].map(([emoji, title, body]) => (
+        <div class="flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+          <span class="text-2xl leading-none" aria-hidden="true">
+            {emoji}
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-black break-words text-head">{title}</p>
+            <p class="mt-1 text-xs leading-relaxed break-words text-muted">{body}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <p class="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+    <span class="rounded-full bg-tint2 px-2.5 py-1 font-bold text-head">每週更新</span>
+    <span>上次查證：{LAST_CHECKED}</span>
+    <a href="#updates" class="underline underline-offset-2 hover:text-head">看最近更新了什麼 ↓</a>
+  </p>
+
 
   <div id="jr-result" class="mt-10 scroll-mt-20">
     <p class="text-xs font-black tracking-widest text-accent uppercase">雪場一覽</p>
@@ -569,217 +781,6 @@ const FAQ = [
     </p>
   </div>
 
-  <!-- 全日本雪場索引 -->
-  <section id="directory" class="mt-12 min-w-0 scroll-mt-20 rounded-2xl border border-line bg-surface p-6">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 class="text-xl font-black break-words text-head">全日本雪場索引：{JAPAN_RESORT_DIRECTORY.length} 座營業中的雪場</h2>
-      <p class="text-xs text-muted">你要去的雪場不在上面 10 座裡？先從這裡找到它的官網</p>
-    </div>
-    <p class="mt-3 text-sm leading-relaxed break-words text-muted">
-      上面 10 座是做過完整安全面查證的雪場。日本實際上有幾百座雪場，這份索引把<strong class="text-head">目前營業中的都列出來</strong>（含很多地方性的小雪場），
-      其中 {WITH_STATS} 座另外附上<strong class="text-head">標高差、雪道數、纜車數、最大傾斜、最長滑走距離</strong>，可以直接排序比較規模，
-      並附官網、地圖與維基條目連結，讓你自己去查巡邏隊電話與最近的醫院。有完整卡片的會標「已查證」。
-    </p>
-
-    <!-- 區域地圖：點一區就只看那一區的雪場 -->
-    <div
-      id="jp-mapwrap"
-      class="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-start"
-    >
-      <div class="relative mx-auto w-full max-w-[13rem] sm:mx-0">
-        <svg
-          id="jp-map"
-          viewBox={MAP_VIEWBOX}
-          role="img"
-          aria-label={`日本雪場分布地圖。各地方的雪場數：${mapRegions
-            .map((g) => `${g} ${regionCount.get(g) ?? 0} 座`)
-            .join('、')}。`}
-          class="block w-full"
-        >
-          {
-            mapRegions.map((g) => (
-              <g class="jp-region" data-region={g}>
-                {PREFECTURE_SHAPES.filter((s) => s.region === g).map((s) => (
-                  <path
-                    class="jp-pref"
-                    d={s.d}
-                    data-pref={s.pref}
-                    data-region={g}
-                    data-count={prefCount.get(s.pref) ?? 0}
-                    style={`fill:var(--jp${bucketOf(prefCount.get(s.pref) ?? 0)})`}
-                  />
-                ))}
-              </g>
-            ))
-          }
-        </svg>
-        <div
-          id="jp-tip"
-          hidden
-          class="pointer-events-none absolute top-0 left-0 z-20 -translate-x-1/2 -translate-y-[130%] rounded-lg border border-linestrong bg-panel px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-head shadow-lg"
-        >
-        </div>
-      </div>
-
-      <div class="min-w-0">
-        <p class="text-sm leading-relaxed break-words text-muted">
-          滑鼠移到地圖上會顯示那個縣有幾座雪場，<strong class="text-head">點一下就只看那一區</strong>；
-          再點一次、或點「全部地區」就回到全部。顏色越亮代表那個縣的雪場越多。
-        </p>
-
-        <div class="mt-3 flex flex-wrap gap-1.5">
-          <button type="button" class="jp-btn" data-region="" aria-pressed="true">
-            全部地區
-            <span class="jp-n">{JAPAN_RESORT_DIRECTORY.length}</span>
-          </button>
-          {
-            mapRegions.map((g) => (
-              <button type="button" class="jp-btn" data-region={g} aria-pressed="false">
-                {g}
-                <span class="jp-n">{regionCount.get(g) ?? 0}</span>
-              </button>
-            ))
-          }
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted">
-          <span>每個縣的雪場數</span>
-          {
-            MAP_SCALE.map((s, i) => (
-              <span class="inline-flex items-center gap-1">
-                <span class="jp-key" style={`background:var(--jp${i})`} />
-                {s.label}
-              </span>
-            ))
-          }
-        </div>
-
-        <p class="mt-3 text-[11px] leading-relaxed break-words text-muted">
-          地圖是示意圖：界線取自<a
-            href={MAP_SOURCE.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-muted underline hover:text-accent">{MAP_SOURCE.label}</a
-          >並經過簡化，沒有雪場的沖縄県與面積過小的離島沒有畫出來，請不要拿它判斷行政區邊界。
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-      <label class="sr-only" for="dir-q">搜尋雪場</label>
-      <input
-        id="dir-q"
-        type="search"
-        placeholder="打雪場名稱就好：二世谷／ニセコ／niseko 都查得到，也可以打都道府県"
-        class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
-      />
-      <select
-        id="dir-region"
-        class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
-        aria-label="依地區篩選"
-      >
-        <option value="">全部地區</option>
-        {DIRECTORY_REGIONS.map((g) => (
-          <option value={g}>{g}（{JAPAN_RESORT_DIRECTORY.filter((r) => r.region === g).length}）</option>
-        ))}
-      </select>
-      <select
-        id="dir-sort"
-        class="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head focus:border-accent focus:outline-none"
-        aria-label="排序方式"
-      >
-        <option value="">依地區排列</option>
-        <option value="vertical">標高差最大</option>
-        <option value="courses">雪道數最多</option>
-        <option value="lifts">纜車數最多</option>
-        <option value="longest">最長滑走距離</option>
-        <option value="gradient">最大傾斜最陡</option>
-      </select>
-    </div>
-    <p id="dir-count" class="mt-3 text-xs text-muted">顯示 {JAPAN_RESORT_DIRECTORY.length} 座</p>
-
-    <ul id="dir-list" class="mt-3 max-h-[28rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
-      {
-        JAPAN_RESORT_DIRECTORY.map((r) => {
-          const cardId = directoryCardId(r.name);
-          const row = dirRow(r);
-          return (
-            <li
-              class="dir-row min-w-0 px-4 py-2.5 text-sm"
-              data-text={row.text}
-              data-compact={row.compactText}
-              data-region={r.region}
-              data-vertical={r.vertical ?? ''}
-              data-courses={r.courses ?? ''}
-              data-lifts={r.lifts ?? ''}
-              data-longest={r.longestRun ?? ''}
-              data-gradient={r.maxGradient ?? ''}
-            >
-              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="min-w-0 flex-1 font-bold break-words text-head">{row.main}</span>
-                <span class="shrink-0 text-xs text-muted">{r.prefecture}</span>
-                {cardId && CARDED.has(cardId) && (
-                  <a href="#jr-list" class="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200 light:text-emerald-800">
-                    已查證 ↑
-                  </a>
-                )}
-                {r.officialUrl ? (
-                  <a
-                    href={r.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="shrink-0 text-xs font-bold text-accent hover:underline"
-                  >
-                    官網 ↗
-                  </a>
-                ) : (
-                  <span class="shrink-0 text-xs text-muted">官網待查</span>
-                )}
-                {r.lat != null && r.lon != null && (
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="shrink-0 text-xs text-muted hover:text-accent hover:underline"
-                  >
-                    地圖 ↗
-                  </a>
-                )}
-                {r.wiki && (
-                  <a
-                    href={`https://ja.wikipedia.org/wiki/${encodeURIComponent(r.wiki)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="shrink-0 text-xs text-muted hover:text-accent hover:underline"
-                  >
-                    維基 ↗
-                  </a>
-                )}
-              </div>
-              {(row.alt || statLine(r)) && (
-                <p class="mt-0.5 text-xs break-words text-muted">
-                  {row.alt}
-                  {row.alt && statLine(r) && <span class="px-1.5 text-line">|</span>}
-                  {statLine(r)}
-                </p>
-              )}
-            </li>
-          );
-        })
-      }
-    </ul>
-    <p id="dir-empty" class="mt-3 rounded-xl bg-tint1 px-4 py-3 text-sm text-muted" hidden>
-      找不到。中文、日文、英文、羅馬拼音都可以，也可以只打都道府県（例如「長野」）。
-    </p>
-    <p class="mt-3 text-[11px] leading-relaxed break-words text-muted">
-      索引名單來源：日文維基百科「日本のスキー場一覧」（CC BY-SA 4.0，取得日期 2026-09-15，{DIRECTORY_RETRIEVED} 重新比對過一次），已排除標示為廃止・休止的雪場。
-      標高差、雪道數、纜車數、最大傾斜、最長滑走距離與座標取自各雪場的維基條目資訊框（{DIRECTORY_RETRIEVED} 取得）；官網連結取自 Wikidata「公式ウェブサイト」欄位與條目資訊框，沒有的就寫「官網待查」而不猜。
-      <strong class="text-head">這些數字跟上面 10 張卡片不同等級</strong> ——
-      卡片上的每個數字都回雪場官網查證過並標了查證日期，索引這裡沒有：維基的資訊框不一定標出處，也可能過期。
-      它能幫你快速比較規模，但要實際規劃行程，請點進該雪場的官網或維基條目自己核對。索引只保證「這座雪場存在且營業中」，不代表本站查證過它的安全資訊。
-    </p>
-  </section>
-
   <section id="updates" class="mt-12 min-w-0 scroll-mt-20 rounded-2xl border border-line bg-surface p-6">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 class="text-base font-black break-words text-head">最近更新</h2>
@@ -912,7 +913,7 @@ const FAQ = [
     <ul>
       <li>
         <strong>完整查證的只有 10 座。</strong>
-        日本有幾百座雪場，頁尾的索引把營業中的都列出來了（482 座），但只有上面 10 座台灣人較常去的雪場做過安全面的完整查證。沒有完整卡片不代表不好，只代表本站還沒查。
+        日本有幾百座雪場，頁首的索引把營業中的都列出來了（482 座），但只有這 10 座台灣人較常去的雪場做過安全面的完整查證。沒有完整卡片不代表不好，只代表本站還沒查。
       </li>
       <li>
         <strong>「有公園設施」只是提醒，不是勸退。</strong>
@@ -1032,6 +1033,11 @@ const FAQ = [
     // 查詢字串要跟 data-text 跑過同一套正規化，兩邊才對得上
     const t = normalize(rawQ);
     const tc = compact(rawQ);
+    // compact 比對（忽略空白與連字號）只在一般比對一筆都沒中的時候才用。
+    // 它會把詞與詞黏起來，短字串容易誤中：打「zao」本來只該找到蔵王，
+    // 但「manza onsen」黏成「manzaonsen」裡面就有 zao，萬座溫泉會被一起撈出來。
+    // 當成「真的找不到才放寬」的退路，就不會汙染正常的搜尋結果。
+    const loose = t !== '' && tc !== '' && !drows.some((r) => (r.dataset.text ?? '').includes(t));
     const g = dregion?.value ?? '';
     const sortBy = SORT_KEYS[dsort?.value ?? ''] ?? '';
     let n = 0;
@@ -1040,7 +1046,7 @@ const FAQ = [
       const hit =
         !t ||
         (row.dataset.text ?? '').includes(t) ||
-        (tc !== '' && (row.dataset.compact ?? '').includes(tc));
+        (loose && (row.dataset.compact ?? '').includes(tc));
       const ok = (!g || row.dataset.region === g) && hit;
       row.hidden = !ok;
       if (ok) {

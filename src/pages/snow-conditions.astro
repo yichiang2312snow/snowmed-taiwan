@@ -14,6 +14,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SNOW_SOURCES, SNOW_CHECKED } from '../data/snowConditions';
 import { PATROL_RESORTS } from '../data/resortPatrol';
 import { resortName, RESORT_NAMES_CHECKED } from '../data/resortNames';
+import { aliasesFor } from '../data/resortSearchAliases';
+import { toRomaji, normalize, compact } from '../lib/kana';
 import { regionZh } from '../data/japanRegions';
 import JapanSnowMap from '../components/JapanSnowMap.astro';
 import { JAPAN_MAP_SOURCE } from '../data/japanMap';
@@ -74,6 +76,19 @@ const rows = SNOW_SOURCES.map((r) => {
     patrolKind: p?.patrol?.kind ?? null,
   };
 });
+/**
+ * 搜尋字串：日文原名、假名轉的羅馬拼音、英文名、中文名、通行別名，再加都道府県與地方。
+ * 跟 /tools/japan-resorts 的索引用同一套 —— 兩頁查同一批雪場，搜尋行為不該不一樣。
+ *
+ * normalize() 會把片假名摺成平假名、去掉變音符號，並把日文新字體換成台灣用字，
+ * 所以「ニセコ」「にせこ」「niseko」「二世谷」「藏王」「蔵王」都命中。
+ * 漢字沒有字典轉不出音，那部分靠英文名（本來就是官方羅馬拼音）補。
+ */
+const searchText = (r: (typeof rows)[number]) =>
+  [r.name, toRomaji(r.name), r.nameEn, r.nameZh, ...aliasesFor(r.name), r.prefecture, r.region]
+    .filter(Boolean)
+    .join(' ');
+
 const withPatrol = rows.filter((r) => r.patrolPhone).length;
 const withEn = rows.filter((r) => r.nameEn).length;
 const withZh = rows.filter((r) => r.nameZh).length;
@@ -130,7 +145,7 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
         <input
           id="sc-q"
           type="search"
-          placeholder="雪場名稱（日文、中文、英文都可以，例如「白馬」「野澤溫泉」「Niseko」）或都道府県"
+          placeholder="打雪場名稱就好：二世谷／ニセコ／niseko 都查得到，也可以打都道府県"
           class="min-w-0 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-head placeholder:text-muted focus:border-accent focus:outline-none"
         />
         <select
@@ -168,7 +183,8 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
             <li
               id={r.id}
               class="sc-row min-w-0 scroll-mt-24 rounded-xl border border-line bg-panel px-4 py-3 target:border-accent target:bg-tint1"
-              data-text={`${r.name} ${r.nameZh ?? ''} ${r.nameEn ?? ''} ${r.prefecture} ${r.region}`.toLowerCase()}
+              data-text={normalize(searchText(r))}
+              data-compact={compact(searchText(r))}
               data-region={r.region}
               data-snow={r.snow ? '1' : ''}
               data-lift={r.lift ? '1' : ''}
@@ -239,7 +255,7 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
       </ul>
 
       <p id="sc-empty" class="mt-3 rounded-xl bg-tint1 px-4 py-3 text-sm text-muted" hidden>
-        找不到。中文、日文、英文名稱都可以，也可以只打都道府県（例如「長野」）。
+        找不到。中文、日文、英文、羅馬拼音都可以，也可以只打都道府県（例如「長野」）。
       </p>
 
       <div class="mt-8 rounded-2xl border border-line bg-panel p-5 sm:p-6">
@@ -320,6 +336,8 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
 </BaseLayout>
 
 <script>
+  import { normalize, compact } from '../lib/kana';
+
   const q = document.getElementById('sc-q') as HTMLInputElement | null;
   const region = document.getElementById('sc-region') as HTMLSelectElement | null;
   const has = document.getElementById('sc-has') as HTMLSelectElement | null;
@@ -328,7 +346,15 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
   const empty = document.getElementById('sc-empty');
 
   const apply = () => {
-    const t = (q?.value ?? '').trim().toLowerCase();
+    const rawQ = (q?.value ?? '').trim();
+    // 查詢字串要跟 data-text 跑過同一套正規化，兩邊才對得上
+    const t = normalize(rawQ);
+    const tc = compact(rawQ);
+    // compact 比對（忽略空白與連字號）只在一般比對一筆都沒中的時候才用。
+    // 它會把詞與詞黏起來，短字串容易誤中：打「zao」本來只該找到蔵王，
+    // 但「manza onsen」黏成「manzaonsen」裡面就有 zao，萬座溫泉會被一起撈出來。
+    // 當成「真的找不到才放寬」的退路，就不會汙染正常的搜尋結果。
+    const loose = t !== '' && tc !== '' && !rows.some((r) => (r.dataset.text ?? '').includes(t));
     const g = region?.value ?? '';
     const k = has?.value ?? '';
     let n = 0;
@@ -336,7 +362,9 @@ const coordSrc = (s: string) => RESORT_COORDS.filter((c) => c.src === s).length;
       const ok =
         (!g || row.dataset.region === g) &&
         (!k || row.dataset[k] === '1') &&
-        (!t || (row.dataset.text ?? '').includes(t));
+        (!t ||
+          (row.dataset.text ?? '').includes(t) ||
+          (loose && (row.dataset.compact ?? '').includes(tc)));
       row.hidden = !ok;
       if (ok) n++;
     }
