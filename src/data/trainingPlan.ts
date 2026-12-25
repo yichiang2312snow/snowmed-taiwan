@@ -229,7 +229,14 @@ export const TRAINING_ARTICLE_LOG: TrainingArticleLog[] = [
     updatedAt: '2026-11-19T18:39:07.488732+00:00',
     note: '新手總覽，沒有可以排進課表的訓練動作',
   },
+  {
+    slug: 'ski-dynamic-warm-up',
+    title: '滑雪前怎麼熱身？動態熱身三個動作：熱開髖膝踝、啟動核心再上雪道(室內版本)',
+    use: 'none',
+    updatedAt: '2026-12-15T00:10:30.608854+00:00',
+    note: '滑雪當天上雪道前的熱身，不是出發前幾週的課表；沒有週次分配與達標標準，是否要在頁面加「出發當天熱身」留給楊醫師決定',
+  },
 ];
 
 /** 上次對照文章的日期（YYYY-MM-DD）。有沒有異動都要更新，頁面上會顯示 */
-export const TRAINING_LAST_CHECKED = '2026-12-11';
+export const TRAINING_LAST_CHECKED = '2026-12-25';
